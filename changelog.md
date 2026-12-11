@@ -1,5 +1,155 @@
-## [View changes here](https://github.com/DAQEM/YAMLConfig/releases)
+# Changelog
 
-[![BisectHosting code DAQEM for 25% off!](https://www.bisecthosting.com/partners/custom-banners/bb6b0cc7-75a1-4002-9257-561d8df48142.webp)](https://bisecthosting.com/DAQEM?r=YAMLConfig+Changelog)
+All notable changes to YAML Config are documented in this file.
 
-### [I trust BisectHosting with my servers, and you should too! Get 25% off your first month of a gaming server for new customers using DAQEM. They have outstanding support that's always there when you need it.](https://bisecthosting.com/DAQEM?r=YAMLConfig+Changelog)
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [22.1.0] - 2026-10-10
+
+### Changed
+- Ported YAML Config and `testmod` from Minecraft 26.2 to Minecraft 26.3 (Fabric API `0.162.0+26.3`, Fabric Loader `0.19.5`, NeoForge `26.3.0.64-beta`, NeoForm `26.3-1`, UILib `22.1.0`, Fabric Loom `1.18-SNAPSHOT`, ModDevGradle `2.0.148`, Gradle `9.8.0`).
+- Switched publishing from `me.shedaniel.unified-publishing` to `me.modmuss50.mod-publish-plugin` (`2.1.1`) in `build.gradle`, `gradle/scripts/publishing.gradle`, and `.github/workflows/publish.yml`.
+- Updated `YamlConfigClient.CONFIGS_KEY` from `InputConstants.Type.KEYSYM` to `InputConstants.Type.KEYBOARD`.
+- Migrated packet and config entry network serialization from `FriendlyByteBuf` collection/map helpers to `ByteBufCodecs` and `StreamCodec`:
+  - Added `IConfig.CONFIG_CODEC`, `IConfig.CONFIG_LIST_CODEC`, and `IComments.COMMENTS_CODEC` (`toNetwork` / `fromNetwork`).
+  - Updated `ClientboundOpenConfigsScreenPacket`, `ClientboundSyncConfigPacket`, `ServerboundOpenConfigsScreenPacket`, all built-in config entry serializers (`Boolean`, `DateTime`, `Enum`, `Stack`, `String`, `Identifier`, `Registry`, numeric, list, and map entries), and `TestConfigEntrySerializer`.
+
+### Fixed
+- Updated `ClientboundSyncConfigPacket` to encode `IConfig#getSyncEntries()` instead of `IConfig#getEntries()`, excluding non-synced entries from sync packets.
+
+## [21.1.0] - 2026-06-17
+
+### Changed
+- Ported YAML Config and `testmod` from Minecraft 26.1.1 to Minecraft 26.2 (Fabric API `0.152.1+26.2`, Fabric Loader `0.19.3`, NeoForge `26.2.0.1-beta`, NeoForm `26.2-1`, UILib `21.1.0`, Gradle `9.5.0`).
+- Updated screen access in `KeyPressEvent`, `ConfigsCategoryComponent`, `ConfigScreen`, `ClientboundOpenConfigScreenPacketHandler`, and `ClientboundOpenConfigsScreenPacketHandler` from `Minecraft#screen` / `Minecraft#setScreen` to `Minecraft#gui.screen()` / `Minecraft#gui.setScreen`.
+- Replaced `Tuple<EditBoxWidget, EditBoxWidget>` in `BaseMapConfigEntryComponent` and its subclasses (`StringMapConfigEntryComponent`, `DoubleMapConfigEntryComponent`, `FloatMapConfigEntryComponent`, `IntegerMapConfigEntryComponent`) with a dedicated `EditBoxPair` record.
+
+## [20.1.2] - 2026-06-03
+
+### Added
+- Added `ConfigsScreen#addServerConfigs` to dynamically merge incoming server and common configs into an already-open `ConfigsScreen` and rebuild widgets.
+
+### Changed
+- Expanded supported Minecraft versions to include `26.1.2` (`26.1`, `26.1.1`, `26.1.2`).
+- Updated `KeyPressEvent` to immediately open `ConfigsScreen` with client configs before requesting server configs, and updated `ClientboundOpenConfigsScreenPacketHandler` to append server configs when the screen is already open.
+
+### Fixed
+- Guarded `sendToServer` in `PlatformHelperFabric` (`ClientPlayNetworking.canSend`) and `PlatformHelperNeoForge` (handling `UnsupportedOperationException`) so client configs still open cleanly when connected to a server without YAML Config installed.
+
+## [19.1.2] - 2026-06-03
+
+### Fixed
+- Fixed NeoForge `YamlConfigExpectPlatformImpl#sendToPlayer` on the Minecraft 1.21.11 branch to use `PacketDistributor.sendToPlayer` and ignore `UnsupportedOperationException` when the client does not have YAML Config installed.
+
+## [19.1.1] - 2026-06-03
+
+### Fixed
+- Backported client-side `ConfigsScreen` handling (`KeyPressEvent`, `ConfigsScreen#addServerConfigs`, `ClientboundOpenConfigsScreenPacketHandler`, and guarded `sendToServer` on Fabric/NeoForge) to Minecraft 1.21.11 so client configs show even when the server does not have YAML Config installed.
+
+## [9.0.0] - 2026-05-22
+
+### Added
+- Added Maven publishing configuration (`maven-publish`) for `common`, `fabric`, and `neoforge` modules on the Minecraft 1.21 / 1.21.1 branch.
+
+### Changed
+- Adopted the new versioning scheme (`9.0.0`, aligned with UILib `9.0.0`) for Minecraft 1.21 / 1.21.1.
+
+## [20.1.1] - 2026-04-08
+
+### Changed
+- Updated to UILib `20.1.2`, removing YAML Config's internal `EmptyComponent` in favor of UILib's `EmptyComponent` and updating GUI component/screen constructors across `ConfigCategoryComponent`, `ConfigsCategoryComponent`, `MarginComponent`, `TruncatedKeyTextComponent`, entry components, `ConfigScreen`, and `ConfigsScreen`.
+- Added `com.gradleup.shadow` (`9.4.1`) to `buildSrc/src/main/groovy/multiloader-loader.gradle` with `shadowBundle` dependencies in `fabric` and `neoforge`, relocating SnakeYAML, Night Config, Jankson, Configurate, Typesafe Config, and Geantyref under `com.daqem.yamlconfig.libs.*` and publishing `shadowJar` artifacts.
+
+## [20.1.0] - 2026-04-07
+
+### Changed
+- Ported YAML Config and `testmod` from Minecraft 1.21.11 to Minecraft 26.1 / 26.1.1 (Java 25, Fabric API `0.145.3+26.1.1`, Fabric Loader `0.18.6`, NeoForge `26.1.1.1-beta`, NeoForm `26.1.1-1`, UILib `20.1.1`, Gradle `9.2.0`).
+- Migrated build system from Architectury Loom to standard multiloader Gradle convention plugins (`buildSrc`, Fabric Loom `1.15.5`, ModDevGradle `2.0.141`).
+- Replaced `@ExpectPlatform` (`YamlConfigExpectPlatform`) with a `ServiceLoader`-based platform abstraction (`Services.PLATFORM` / `IPlatformHelper` with `PlatformHelperFabric` and `PlatformHelperNeoForge`).
+- Updated GUI rendering methods across `ConfigScreen` and GUI components for Minecraft 26.1 (`GuiGraphicsExtractor#extractContents`).
+
+## [19.1.0] - 2026-02-20
+
+### Changed
+- Refactored Gradle configuration into shared scripts under `gradle/scripts/` (`java.gradle`, `dependencies.gradle`, `platform.gradle`, `publishing.gradle`, `maven-publishing.gradle`) and updated dependencies to UILib `19.1.0`, Fabric Loader `0.18.4`, Fabric API `0.141.3+1.21.11`, and NeoForge `21.11.38-beta`.
+
+### Fixed
+- Fixed shaded library relocations (`org.snakeyaml`, `com.electronwill.nightconfig`, `blue.endless.jankson`, `org.spongepowered.configurate`, `com.typesafe.config`, `io.leangen.geantyref`) under `com.daqem.yamlconfig.libs.*` in `gradle/scripts/platform.gradle`.
+- Fixed `archiveClassifier` naming for remapped and sources jars and `neoforge_version` property expansion in `neoforge.mods.toml`.
+
+## [19.0.1] - 2025-12-22
+
+### Fixed
+- Fixed config values being overwritten on restart in `BaseConfig#deserializeFromNode` by iterating over `stack.get()` instead of `stack.getEntries()`.
+
+## [19.0.0] - 2025-12-20
+
+### Added
+- Added multi-format configuration support (`ConfigExtension`, `IConfigFormat`, and format-agnostic node tree `IConfigNode`, `IMapNode`, `IListNode`, `IValueNode`), adding JSON5 (`Json5Format` via Jankson), TOML (`TomlFormat` via Night Config), and HOCON/CONF (`HoconFormat` via Configurate) alongside YAML (`YamlFormat` via SnakeYAML Engine).
+- Added `LongConfigEntry` (`ILongConfigEntry`, `LongConfigEntryComponent`, `ConfigEntryTypes.LONG`, and `IConfigBuilder` methods).
+- Added `ConfigEvent` for listening to config updates on client save and server `ServerboundSaveConfigPacket`.
+- Added custom config entry GUI component registration via `ConfigEntryComponentRegistry` and a fallback `YamlOnlyConfigEntryComponent`.
+- Added `testmod-common`, `testmod-fabric`, and `testmod-neoforge` subprojects with test configs covering every entry type and file format.
+- Added Javadoc across the public API.
+
+### Changed
+- Ported YAML Config to Minecraft 1.21.11 (Fabric Loader `0.18.3`, NeoForge `21.11.0-beta`), migrating `ResourceLocation` config entries and APIs to `Identifier` (`IIdentifierConfigEntry`, `IdentifierConfigEntry`, `IdentifierConfigEntryComponent`).
+- Removed the Architectury API dependency, implementing networking, key mapping registration, and lifecycle/key events directly on Fabric and NeoForge.
+- Preserved config entry ordering in the in-game configuration screen (`ConfigEntryComponentBuilder`, `ConfigCategoryComponent`).
+- Adopted the new major version numbering scheme (`19.0.0`).
+
+### Fixed
+- Fixed `BaseConfig#serializeToNode` iterating `stack.getEntries()` instead of `stack.get()`, which broke `push`/`pop` nested config sections.
+- Fixed config file creation in nested subdirectories in `BaseConfig` and `YamlFileWriter`.
+- Fixed numeric config entry max input length handling in `BaseNumericConfigEntryComponent`.
+
+## [1.3.2-1.21.9] - 2025-10-03
+
+### Changed
+- Ported YAML Config to Minecraft 1.21.9 (NeoForge `21.9.9-beta`), updating `YamlConfigClient` key mapping category, `KeyPressEvent` input handling, and `ServerboundSaveConfigPacket`.
+
+## [1.3.2-1.21.6] - 2025-09-15
+
+### Fixed
+- Fixed dedicated server crash caused by client-only GUI component creation methods on `IConfigEntry` by moving component instantiation into `ConfigEntryComponentBuilder`.
+
+## [1.3.1-1.21.6] - 2025-09-15
+
+### Fixed
+- Fixed dedicated server / client-only class loading crash (`#12`) by splitting client packet handlers (`ClientboundOpenConfigScreenPacketHandler`, `ClientboundOpenConfigsScreenPacketHandler`, `ClientboundSyncConfigPacketHandler`) and NeoForge client initialization (`YamlConfigNeoForgeClient`).
+- Fixed category header vertical spacing in `ConfigCategoryComponent`.
+
+## [1.3.0-1.21.6] - 2025-09-07
+
+### Changed
+- Ported YAML Config to Minecraft 1.21.6–1.21.8 (Fabric Loader `0.17.2`, Fabric API `0.128.2+1.21.6`, NeoForge `21.6.20-beta`, Architectury `17.0.6`, UILib `2.1.0-1.21.6`) and updated all config screens and entry components for UILib 2.1.
+- Switched `IStackConfigEntry` / `StackConfigEntry` from `HashMap` to `LinkedHashMap` and updated network serialization to preserve entry order, default values, and comments.
+
+## [1.2-1.21.5] - 2025-07-11
+
+### Changed
+- Version bump release (`1.2-1.21.5` and `1.2-1.21`) for republishing.
+
+## [1.1-1.21.5] - 2025-04-03
+
+### Fixed
+- Fixed `ConcurrentModificationException` in `ConfigManager` by switching to `ConcurrentHashMap` and fixed dedicated server crash when UILib is not installed by marking `IConfigEntry#createComponent` as client-only (also released as `1.1-1.21` for Minecraft 1.21).
+
+## [1.0-1.21.5] - 2025-03-26
+
+### Changed
+- Ported YAML Config to Minecraft 1.21.5 (Fabric Loader `0.16.10`, Fabric API `0.119.5+1.21.5`, NeoForge `21.5.2-beta`, Architectury `16.0.3`, UILib `1.0-1.21.5`), updating `RegistryConfigEntry`, `StackConfigEntry`, `ClientboundSyncConfigPacket`, and GUI components.
+
+## [1.0-1.21] - 2025-01-25
+
+### Fixed
+- Fixed SnakeYAML not being bundled in the published Fabric and NeoForge jars.
+
+## [0.1-1.21] - 2024-10-26
+
+### Added
+- Initial release of YAML Config for Minecraft 1.21 on Fabric and NeoForge, providing:
+  - YAML-backed `CLIENT`, `COMMON`, and `SERVER` configuration files (`ConfigBuilder`, `ConfigManager`, `ClientConfig`, `CommonConfig`, `ServerConfig`) with comment support (`Comments`), nested sections (`StackConfigEntry`), and file reading/writing (`YamlFileWriter`).
+  - Built-in config entry types and validation for booleans, strings, integers, floats, doubles, enums, date-times, resource locations, Minecraft registry entries, lists (string, integer, float, double), and maps (string, integer, float, double).
+  - Client/server networking (`ClientboundSyncConfigPacket`, `ClientboundOpenConfigScreenPacket`, `ClientboundOpenConfigsScreenPacket`, `ServerboundOpenConfigScreenPacket`, `ServerboundOpenConfigsScreenPacket`, `ServerboundSaveConfigPacket`) for syncing configs on player join and editing server/common configs in-game.
+  - In-game configuration UI (`ConfigsScreen`, `ConfigScreen`, and per-entry components powered by UILib) accessible via keybinding (`F12`).
