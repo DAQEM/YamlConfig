@@ -4,6 +4,17 @@ All notable changes to YAML Config are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [23.1.0] - 2026-12-13
+
+### Changed
+- Ported YAML Config and `testmod` from Minecraft 26.3 to Minecraft 26.4 (Fabric API `0.169.4+26.4`, Fabric Loader `0.20.1`, NeoForge `26.4.0.25-beta`, NeoForm `26.4-1`, UILib `23.1.0`, Fabric Loom `1.20.2`, ModDevGradle `2.0.150`, Gradle `9.9.4`).
+- Updated `ButtonWidget#extractContents` overrides in `CrossButtonComponent`, `ResetValueButtonComponent`, and `ConfigScreen` to the new single-argument `(GuiGraphicsExtractor)` signature.
+- Migrated sprite blitting in `CrossButtonComponent` and `ResetValueButtonComponent` from removed `RenderPipelines.GUI_TEXTURED` to `GuiPipeline.TEXTURED`, and updated `CrossButtonComponent` from `isHoveredOrFocused()` to `isHighlighted()`.
+- Updated `CycleButtonWidget` construction in `BooleanConfigEntryComponent` and `EnumConfigEntryComponent` for UILib `23.1.0` / Minecraft `26.4` (removed duplicate `Component` argument and switched to `AbstractCycleButton.ValueListSupplier`).
+- Updated `YamlOnlyConfigEntryComponent` to hide the reset button via `setVisible(false)` instead of direct `visible` field assignment.
+- Updated `YamlConfigClientFabric` to pass the new `repeat` flag (`false`) to `KeyEvent`.
+- Updated `yamlconfig-common.mixins.json` compatibility level to `JAVA_25` and updated `.github/workflows/publish.yml` and `.github/workflows/test.yml` branch triggers to `26.4` / `26.4-dev`.
+
 ## [22.1.0] - 2026-10-10
 
 ### Changed

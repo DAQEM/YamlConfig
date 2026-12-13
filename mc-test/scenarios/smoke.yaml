@@ -1,0 +1,54 @@
+name: yamlconfig_smoke
+topology:
+  server: true
+  clients: [alice]
+
+setup:
+  - server.audit_mixins: {}
+  - client.alice.audit_mixins: {}
+  - client.alice.connect: {}
+  - server.wait_ticks: { ticks: 10 }
+
+cases:
+  - name: mods_loaded_on_both_sides
+    steps:
+      - server.hello: { save_as: srv }
+      - client.alice.hello: { save_as: cli }
+      - assert:
+          expr: "srv.mods contains 'yamlconfig' && srv.mods contains 'yamlconfig_test' && srv.mods contains 'uilib'"
+          message: "Server must load yamlconfig, yamlconfig_test, and uilib"
+      - assert:
+          expr: "cli.mods contains 'yamlconfig' && cli.mods contains 'yamlconfig_test' && cli.mods contains 'uilib'"
+          message: "Client must load yamlconfig, yamlconfig_test, and uilib"
+
+  - name: all_config_formats_created_on_server_and_client
+    steps:
+      # Server generates COMMON + SERVER configs in all 4 formats
+      - fs.assert_exists: { path: "config/test-common-yaml.yaml", scope: server, exists: true }
+      - fs.assert_exists: { path: "config/test-common-json5.json5", scope: server, exists: true }
+      - fs.assert_exists: { path: "config/test-common-toml.toml", scope: server, exists: true }
+      - fs.assert_exists: { path: "config/test-common-conf.conf", scope: server, exists: true }
+      - fs.assert_exists: { path: "config/test-server-yaml.yaml", scope: server, exists: true }
+      - fs.assert_exists: { path: "config/test-server-json5.json5", scope: server, exists: true }
+      - fs.assert_exists: { path: "config/test-server-toml.toml", scope: server, exists: true }
+      - fs.assert_exists: { path: "config/test-server-conf.conf", scope: server, exists: true }
+
+      # Client generates COMMON + CLIENT configs in all 4 formats
+      - fs.assert_exists: { path: "config/test-common-yaml.yaml", scope: client.alice, exists: true }
+      - fs.assert_exists: { path: "config/test-common-json5.json5", scope: client.alice, exists: true }
+      - fs.assert_exists: { path: "config/test-common-toml.toml", scope: client.alice, exists: true }
+      - fs.assert_exists: { path: "config/test-common-conf.conf", scope: client.alice, exists: true }
+      - fs.assert_exists: { path: "config/test-client-yaml.yaml", scope: client.alice, exists: true }
+      - fs.assert_exists: { path: "config/test-client-json5.json5", scope: client.alice, exists: true }
+      - fs.assert_exists: { path: "config/test-client-toml.toml", scope: client.alice, exists: true }
+      - fs.assert_exists: { path: "config/test-client-conf.conf", scope: client.alice, exists: true }
+
+      # Verify default YAML content was serialized cleanly
+      - fs.read: { path: "config/test-server-yaml.yaml", scope: server, save_as: srv_yaml }
+      - assert:
+          expr: "contains(srv_yaml.content, 'boolean_val:') && contains(srv_yaml.content, '#Default value: true\n    true') && contains(srv_yaml.content, 'integer_val:') && contains(srv_yaml.content, 'difficulty_enum:')"
+          message: "Server YAML config must contain expected default entries"
+      - fs.read: { path: "config/test-client-yaml.yaml", scope: client.alice, save_as: cli_yaml }
+      - assert:
+          expr: "contains(cli_yaml.content, 'boolean_val:') && contains(cli_yaml.content, '#Default value: true\n    true') && contains(cli_yaml.content, 'string_val:') && contains(cli_yaml.content, 'Hello World')"
+          message: "Client YAML config must contain expected default entries"

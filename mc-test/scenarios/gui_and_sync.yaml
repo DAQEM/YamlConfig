@@ -1,0 +1,158 @@
+name: yamlconfig_gui_and_sync
+topology:
+  server: true
+  clients: [alice]
+
+setup:
+  - server.audit_mixins: {}
+  - client.alice.audit_mixins: {}
+  - client.alice.connect: {}
+  - server.run_command: { command: "op alice" }
+  - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:white_concrete" }
+  - server.world.set_time: { time: 6000 }
+  - server.world.set_weather: { weather: "clear" }
+  - server.player.clear_inventory: { name: "alice" }
+  - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 90.0 }
+  - client.alice.input.look: { yaw: 0.0, pitch: 90.0 }
+  - client.alice.window.resize: { width: 1280, height: 720 }
+  - server.wait_ticks: { ticks: 10 }
+
+cases:
+  - name: open_configs_screen_via_keybind
+    steps:
+      - client.alice.screen.close: {}
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.input.key: { key: "key.keyboard.f12", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: scr }
+          expr: "scr.open == true && contains(scr.class_name, 'ConfigsScreen') && contains(str(scr.widgets), 'Test Server (YAML)')"
+      - client.alice.wait_ticks: { ticks: 4 }
+      - assert:
+          expr: "contains(str(scr.widgets), 'Test Client (YAML)') && contains(str(scr.widgets), 'Test Common (YAML)') && contains(str(scr.widgets), 'Test Server (YAML)') && contains(str(scr.widgets), 'Done')"
+          message: "ConfigsScreen must display client, common, and server YAML configs"
+      - client.alice.screenshot:
+          name: configs_screen
+      - client.alice.screen.close: {}
+
+  - name: edit_client_yaml_config_and_save
+    steps:
+      - client.alice.screen.close: {}
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.input.key: { key: "key.keyboard.f12", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: scr }
+          expr: "scr.open == true && contains(scr.class_name, 'ConfigsScreen') && contains(str(scr.widgets), 'Test Client (YAML)') && contains(str(scr.widgets), 'Test Server (YAML)')"
+      - client.alice.screen.click_widget: { text: "Test Client (YAML)" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: cfg_scr }
+          expr: "cfg_scr.open == true && contains(cfg_scr.class_name, 'ConfigScreen') && contains(str(cfg_scr.widgets), 'Save Changes')"
+      - client.alice.input.mouse_move: { x: 0, y: 0 }
+      - client.alice.wait_ticks: { ticks: 4 }
+      - client.alice.screenshot:
+          name: config_screen_client_yaml
+          snapshot: true
+          max_dssim: 0.02
+      - client.alice.screen.click_widget: { text: "True" }
+      - wait_until:
+          timeout_ticks: 40
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: toggled_scr }
+          expr: "contains(str(toggled_scr.widgets), 'False')"
+      - client.alice.screenshot:
+          name: config_screen_client_yaml_toggled
+          must_differ_from: config_screen_client_yaml
+      - client.alice.screen.click_widget: { text: "Save Changes" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: back_scr }
+          expr: "back_scr.open == true && contains(back_scr.class_name, 'ConfigsScreen')"
+      - client.alice.screen.close: {}
+      - fs.read: { path: "config/test-client-yaml.yaml", scope: client.alice, save_as: saved_cli }
+      - assert:
+          expr: "contains(saved_cli.content, '#Default value: true\n    false')"
+          message: "Client YAML config file must persist boolean_val = false after Save Changes"
+
+  - name: edit_server_yaml_config_and_persist_across_restart
+    steps:
+      - client.alice.screen.close: {}
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.input.key: { key: "key.keyboard.f12", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: scr }
+          expr: "scr.open == true && contains(scr.class_name, 'ConfigsScreen') && contains(str(scr.widgets), 'Test Server (YAML)')"
+      - client.alice.screen.click_widget: { text: "Test Server (YAML)" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: cfg_scr }
+          expr: "cfg_scr.open == true && contains(cfg_scr.class_name, 'ConfigScreen') && contains(str(cfg_scr.widgets), 'Save Changes')"
+      - client.alice.screen.click_widget: { text: "True" }
+      - wait_until:
+          timeout_ticks: 40
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: toggled_scr }
+          expr: "contains(str(toggled_scr.widgets), 'False')"
+      - client.alice.screen.click_widget: { text: "Save Changes" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: server
+          call:
+            fs.read: { path: "config/test-server-yaml.yaml", scope: server, save_as: saved_srv }
+          expr: "contains(saved_srv.content, '#Default value: true\n    false')"
+      - client.alice.screen.close: {}
+
+      # Restart server and verify persisted config survives restart & reloads into ConfigScreen
+      - client.alice.disconnect: {}
+      - server.restart: {}
+      - client.alice.connect: {}
+      - server.run_command: { command: "op alice" }
+      - server.wait_ticks: { ticks: 10 }
+      - client.alice.screen.close: {}
+      - client.alice.wait_ticks: { ticks: 10 }
+      - fs.read: { path: "config/test-server-yaml.yaml", scope: server, save_as: after_restart_srv }
+      - assert:
+          expr: "contains(after_restart_srv.content, '#Default value: true\n    false')"
+          message: "Server YAML config file must retain boolean_val = false across server restart"
+      - client.alice.input.key: { key: "key.keyboard.f12", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: scr2 }
+          expr: "scr2.open == true && contains(scr2.class_name, 'ConfigsScreen') && contains(str(scr2.widgets), 'Test Server (YAML)')"
+      - client.alice.screen.click_widget: { text: "Test Server (YAML)" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: reloaded_scr }
+          expr: "reloaded_scr.open == true && contains(reloaded_scr.class_name, 'ConfigScreen') && contains(str(reloaded_scr.widgets), 'False')"
+      - client.alice.screen.close: {}

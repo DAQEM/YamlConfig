@@ -4,8 +4,8 @@ import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.yamlconfig.YamlConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -23,10 +23,10 @@ public class CrossButtonComponent extends ButtonWidget {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int i, int j, float f) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
-                DEFAULT_SPRITES.get(this.active, this.isHoveredOrFocused()),
+                GuiPipeline.TEXTURED,
+                DEFAULT_SPRITES.get(this.active, this.isHighlighted()),
                 this.getX(),
                 this.getY(),
                 this.getWidth(),

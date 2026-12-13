@@ -28,7 +28,7 @@ public class YamlConfigClientFabric implements ClientModInitializer {
                 PlayerLeaveEvent.onPlayerLeave());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (YamlConfigClient.CONFIGS_KEY.consumeClick()) {
-                KeyPressEvent.onKeyPress(client, new KeyEvent(KeyMappingHelper.getBoundKeyOf(YamlConfigClient.CONFIGS_KEY).getValue(), 0, 0), 1);
+                KeyPressEvent.onKeyPress(client, new KeyEvent(KeyMappingHelper.getBoundKeyOf(YamlConfigClient.CONFIGS_KEY).getValue(), 0, 0, false), 1);
             }
         });
     }

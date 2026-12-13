@@ -66,9 +66,9 @@ public class ConfigScreen extends AbstractScreen {
             this.onClose();
         }) {
             @Override
-            protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int i, int j, float f) {
+            protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
                 this.active = configEntryComponents.stream().noneMatch(IConfigEntryComponent::hasValidationErrors);
-                super.extractContents(guiGraphics, i, j, f);
+                super.extractContents(guiGraphics);
             }
         };
 

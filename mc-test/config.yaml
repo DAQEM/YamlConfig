@@ -1,0 +1,8 @@
+mod_id: yamlconfig
+mc_version: "26.4"
+loaders: [fabric, neoforge]
+launcher:
+  mode: gradle_dev
+error_policy:
+  fail_on_log_error: true
+  ignore_patterns: []
