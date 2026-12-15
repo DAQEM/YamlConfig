@@ -4,6 +4,14 @@ All notable changes to YAML Config are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [9.1.0-PR3] - 2026-12-15
+
+### Fixed
+- Fixed `DateTimeConfigEntry.Serializer#fromNetwork` reading the minimum and maximum date-time twice from the buffer, which broke opening and saving a server config from the config screen when a date-time entry had a minimum or maximum. The network format is unchanged.
+
+### Added
+- Added a JUnit test for the `DateTimeConfigEntry` network round trip.
+
 ## [9.1.0-PR2] - 2026-12-15
 
 ### Changed
