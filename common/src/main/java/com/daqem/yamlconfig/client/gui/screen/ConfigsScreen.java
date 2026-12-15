@@ -67,7 +67,7 @@ public class ConfigsScreen extends AbstractScreen {
         for (Map.Entry<String, List<IConfig>> entry : serverConfigs.entrySet()) {
             if (entry.getValue().isEmpty()) continue;
 
-            this.configs.computeIfAbsent(entry.getKey(), _ -> new ArrayList<>());
+            this.configs.computeIfAbsent(entry.getKey(), modId -> new ArrayList<>());
 
             for (IConfig config : entry.getValue()) {
                 boolean exists = this.configs.get(entry.getKey()).stream()

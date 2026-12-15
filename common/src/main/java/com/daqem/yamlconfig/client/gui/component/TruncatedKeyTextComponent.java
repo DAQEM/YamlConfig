@@ -3,8 +3,11 @@ package com.daqem.yamlconfig.client.gui.component;
 import com.daqem.uilib.gui.component.text.TruncatedTextComponent;
 import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -24,23 +27,24 @@ public class TruncatedKeyTextComponent extends TruncatedTextComponent {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+    public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
         if (configEntry != null && this.getRectangle().containsPoint(mouseX, mouseY)) {
             List<String> comments = configEntry
                     .getComments()
                     .getComments(false);
 
-            if (!comments.isEmpty()) {
-                guiGraphics.setTooltipForNextFrame(
-                        getFont(),
+            // Deferred to the screen, so the tooltip is not clipped by the scissor of the scroll container.
+            Screen screen = Minecraft.getInstance().screen;
+            if (!comments.isEmpty() && screen != null) {
+                screen.setTooltipForNextRenderPass(
                         Language.getInstance().getVisualOrder(
                                 comments.stream()
                                         .map(Component::literal)
                                         .map(comment -> (FormattedText) comment)
                                         .toList()),
-                        mouseX,
-                        mouseY);
+                        DefaultTooltipPositioner.INSTANCE,
+                        false);
             }
         }
     }

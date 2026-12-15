@@ -9,7 +9,6 @@ import com.daqem.yamlconfig.networking.c2s.ServerboundOpenConfigsScreenPacket;
 import com.daqem.yamlconfig.platform.Services;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,9 +17,9 @@ import java.util.Map;
 
 public class KeyPressEvent {
 
-    public static void onKeyPress(Minecraft client, KeyEvent event, int action) {
-        Screen screen = client.gui.screen();
-        if (action == 1 && YamlConfigClient.CONFIGS_KEY.matches(event)) {
+    public static void onKeyPress(Minecraft client, int key, int scanCode, int action) {
+        Screen screen = client.screen;
+        if (action == 1 && YamlConfigClient.CONFIGS_KEY.matches(key, scanCode)) {
             if (screen instanceof ConfigsScreen configsScreen && !(configsScreen.getFocused() instanceof IInputValidatable)) {
                 screen.onClose();
             } else if (screen == null) {
@@ -28,7 +27,7 @@ public class KeyPressEvent {
                 for (IConfig clientConfig : YamlConfig.CONFIG_MANAGER.getAllClientConfigs()) {
                     clientConfigsMap.computeIfAbsent(clientConfig.getModId(), k -> new ArrayList<>()).add(clientConfig);
                 }
-                client.gui.setScreen(new ConfigsScreen(clientConfigsMap));
+                client.setScreen(new ConfigsScreen(clientConfigsMap));
 
                 Services.PLATFORM.sendToServer(new ServerboundOpenConfigsScreenPacket());
             }

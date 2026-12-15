@@ -11,7 +11,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -26,15 +26,15 @@ public class ClientboundSyncConfigPacket implements CustomPacketPayload {
     private static final StreamCodec<RegistryFriendlyByteBuf, Object> SYNC_VALUE_CODEC = StreamCodec.of(
             (buf, obj) -> {
                 if (obj instanceof IConfigEntry<?> entry) {
-                    buf.writeIdentifier(entry.getType().getId());
+                    buf.writeResourceLocation(entry.getType().getId());
                     //noinspection unchecked
                     ((IConfigEntry<Object>) entry).getType().getSerializer()
                             .valueToNetwork(buf, (IConfigEntry<Object>) entry, entry.get());
                 }
             },
             buf -> {
-                Identifier typeId = buf.readIdentifier();
-                IConfigEntryType<?, ?> type = YamlConfigRegistry.CONFIG_ENTRY.get(typeId)
+                ResourceLocation typeId = buf.readResourceLocation();
+                IConfigEntryType<?, ?> type = YamlConfigRegistry.CONFIG_ENTRY.getHolder(typeId)
                         .map(Holder.Reference::value)
                         .orElse(null);
                 return Objects.requireNonNull(type).getSerializer().valueFromNetwork(buf);
