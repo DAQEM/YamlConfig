@@ -32,6 +32,10 @@ neoForge {
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
     runs {
         configureEach {
             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
@@ -42,7 +46,7 @@ neoForge {
             gameDirectory = this.mkdir(this.file("runs/client"))
         }
         data {
-            clientData()
+            data()
             gameDirectory = this.mkdir(this.file("runs/data"))
             // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
@@ -62,6 +66,19 @@ neoForge {
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// The plain and the shaded jar would otherwise both be written to the same file. Only the shaded jar is published.
+tasks.named('jar') {
+    archiveClassifier = 'dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+['apiElements', 'runtimeElements'].each { variant ->
+    configurations.named(variant) {
+        outgoing.artifacts.clear()
+        outgoing.artifact(tasks.named('shadowJar'))
+    }
+}
 
 // Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)

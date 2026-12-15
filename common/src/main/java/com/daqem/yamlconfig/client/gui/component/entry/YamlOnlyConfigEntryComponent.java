@@ -11,7 +11,7 @@ public class YamlOnlyConfigEntryComponent extends BaseConfigEntryComponent<IConf
         super(key, configEntry, 0, 0, DEFAULT_HEIGHT);
 
         // Hide the reset button as there is nothing to edit/reset here
-        this.resetValueButton.setVisible(false);
+        this.resetValueButton.visible = false;
         this.resetValueButton.active = false;
 
         TextComponent label = new TextComponent(

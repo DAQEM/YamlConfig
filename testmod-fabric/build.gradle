@@ -1,6 +1,6 @@
 plugins {
     id 'multiloader-common'
-    id 'net.fabricmc.fabric-loom'
+    id 'net.fabricmc.fabric-loom-remap'
 }
 
 configurations {
@@ -10,10 +10,14 @@ configurations {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
+    }
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 
-    implementation project(':fabric')
+    implementation project(path: ':fabric', configuration: 'namedElements')
 
     compileOnly(project(':testmod-common')) {
         def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
@@ -24,7 +28,7 @@ dependencies {
     testCommonJava project(path: ':testmod-common', configuration: 'commonJava')
     testCommonResources project(path: ':testmod-common', configuration: 'commonResources')
 
-    implementation "com.daqem.uilib:uilib-fabric:${project.uilib_version}"
+    modImplementation "com.daqem.uilib:uilib-fabric:${project.uilib_version}"
     implementation "org.snakeyaml:snakeyaml-engine:${project.yaml_version}"
     implementation "com.electronwill.night-config:toml:${project.toml_version}"
     implementation "com.electronwill.night-config:core:${project.toml_version}"
@@ -48,6 +52,10 @@ loom {
     def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
+    }
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName.set("${mod_id}.refmap.json")
     }
     runs {
         client {

@@ -38,7 +38,7 @@ import com.daqem.yamlconfig.impl.config.entry.numeric.IntegerConfigEntry;
 import com.daqem.yamlconfig.impl.config.entry.numeric.LongConfigEntry;
 import com.daqem.yamlconfig.platform.Services;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -391,12 +391,12 @@ public class ConfigBuilder implements IConfigBuilder {
     }
 
     @Override
-    public IIdentifierConfigEntry defineIdentifier(String key, Identifier defaultValue) {
+    public IIdentifierConfigEntry defineIdentifier(String key, ResourceLocation defaultValue) {
         return define(new IdentifierConfigEntry(key, defaultValue));
     }
 
     @Override
-    public IIdentifierConfigEntry defineIdentifier(String key, Identifier defaultValue, String pattern) {
+    public IIdentifierConfigEntry defineIdentifier(String key, ResourceLocation defaultValue, String pattern) {
         return define(new IdentifierConfigEntry(key, defaultValue, pattern));
     }
 

@@ -4,6 +4,18 @@ All notable changes to YAML Config are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [9.1.0-PR2] - 2026-12-15
+
+### Changed
+- Backported YAML Config `23.1.0` and `testmod` from Minecraft 26.4 to Minecraft 1.21.1 on Java 21 (Fabric API `0.116.19+1.21.1`, Fabric Loader `0.20.1`, NeoForge `21.1.268`, NeoForm `1.21.1-20240808.144430`, Parchment `2024.11.17`, UILib `9.1.0-PR2`, ModDevGradle `2.0.150`, Gradle `9.9.4`).
+- Switched the Fabric modules to `net.fabricmc.fabric-loom-remap` (`1.17.21`). The published Fabric jar is now the shaded jar remapped to intermediary.
+- Replaced `Identifier` with `ResourceLocation` and `GuiGraphicsExtractor` with `GuiGraphics` in all public signatures. YAML Config's own names (`defineIdentifier`, `IIdentifierConfigEntry`, `IdentifierConfigEntry`) are unchanged.
+- Changed `KeyPressEvent#onKeyPress` to take `(Minecraft, int key, int scanCode, int action)`, and `YamlConfigClient.YAML_CONFIG_CATEGORY` to a `String` translation key.
+- Changed `CrossButtonComponent` to extend `CustomButtonWidget`, and the reset and save buttons to override `renderWidget` instead of `extractContents`.
+
+### Fixed
+- Fixed the NeoForge `jar` and `shadowJar` tasks writing to the same file, which made the contents of the published jar depend on task order.
+
 ## [23.1.0] - 2026-12-13
 
 ### Changed

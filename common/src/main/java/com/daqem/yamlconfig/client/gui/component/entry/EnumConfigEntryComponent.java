@@ -2,7 +2,6 @@ package com.daqem.yamlconfig.client.gui.component.entry;
 
 import com.daqem.uilib.gui.widget.CycleButtonWidget;
 import com.daqem.yamlconfig.api.config.entry.IEnumConfigEntry;
-import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.network.chat.Component;
 
@@ -29,13 +28,13 @@ public class EnumConfigEntryComponent<E extends Enum<E>> extends BaseConfigEntry
                 index,
                 value,
                 () -> value,
-                AbstractCycleButton.ValueListSupplier.create(values),
+                CycleButton.ValueListSupplier.create(values),
                 e -> Component.literal(e.name()),
                 CycleButton::createDefaultNarrationMessage,
                 (cycleButton, o) -> {
                 },
                 o -> null,
-                CycleButton.DisplayState.VALUE,
+                CycleButtonWidget.DisplayState.VALUE,
                 (cycleButton, object1) -> null
         );
         this.cycleButtonComponent.setValue(configEntry.get());

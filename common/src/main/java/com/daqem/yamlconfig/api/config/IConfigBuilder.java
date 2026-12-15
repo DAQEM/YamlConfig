@@ -27,7 +27,7 @@ import com.daqem.yamlconfig.api.config.entry.numeric.IIntegerConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.numeric.ILongConfigEntry;
 
 import net.minecraft.core.Registry;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Builds a configuration with various entry types.
@@ -197,9 +197,9 @@ public interface IConfigBuilder {
 
     <T> IRegistryConfigEntry<T> defineRegistry(String key, T defaultValue, Registry<T> registry);
 
-    IIdentifierConfigEntry defineIdentifier(String key, Identifier defaultValue);
+    IIdentifierConfigEntry defineIdentifier(String key, ResourceLocation defaultValue);
 
-    IIdentifierConfigEntry defineIdentifier(String key, Identifier defaultValue, String pattern);
+    IIdentifierConfigEntry defineIdentifier(String key, ResourceLocation defaultValue, String pattern);
 
     /**
      * Pops the current context from the stack.

@@ -35,7 +35,7 @@ import com.daqem.yamlconfig.impl.config.entry.numeric.FloatConfigEntry;
 import com.daqem.yamlconfig.impl.config.entry.numeric.LongConfigEntry;
 import com.daqem.yamlconfig.registry.YamlConfigRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -54,7 +54,7 @@ public abstract class ConfigEntryTypes {
     public static final IConfigEntryType<ILongConfigEntry, Long> LONG = register(YamlConfig.getId("long"), new LongConfigEntry.Serializer());
     public static final IConfigEntryType<IFloatConfigEntry, Float> FLOAT = register(YamlConfig.getId("float"), new FloatConfigEntry.Serializer());
     public static final IConfigEntryType<IDoubleConfigEntry, Double> DOUBLE = register(YamlConfig.getId("double"), new DoubleConfigEntry.Serializer());
-    public static final IConfigEntryType<IIdentifierConfigEntry, Identifier> RESOURCE_LOCATION = register(YamlConfig.getId("resource_location"), new IdentifierConfigEntry.Serializer());
+    public static final IConfigEntryType<IIdentifierConfigEntry, ResourceLocation> RESOURCE_LOCATION = register(YamlConfig.getId("resource_location"), new IdentifierConfigEntry.Serializer());
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static final IConfigEntryType<IRegistryConfigEntry<?>, ?> REGISTRY = register(YamlConfig.getId("registry"), new RegistryConfigEntry.Serializer());
     public static final IConfigEntryType<IStringListConfigEntry, List<String>> STRING_LIST = register(YamlConfig.getId("string_list"), new StringListConfigEntry.Serializer());
@@ -67,10 +67,10 @@ public abstract class ConfigEntryTypes {
     public static final IConfigEntryType<IDoubleMapConfigEntry, Map<String, Double>> DOUBLE_MAP = register(YamlConfig.getId("double_map"), new DoubleMapConfigEntry.Serializer());
 
 
-    static <C extends IConfigEntry<T>, T> IConfigEntryType<C, T> register(Identifier id, IConfigEntrySerializer<C, T> serializer) {
+    static <C extends IConfigEntry<T>, T> IConfigEntryType<C, T> register(ResourceLocation id, IConfigEntrySerializer<C, T> serializer) {
         return Registry.register(YamlConfigRegistry.CONFIG_ENTRY, id, new IConfigEntryType<>() {
             @Override
-            public Identifier getId() {
+            public ResourceLocation getId() {
                 return id;
             }
 
