@@ -7,8 +7,7 @@ import com.daqem.yamlconfig.api.config.entry.type.IConfigEntryType;
 import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.registry.YamlConfigRegistry;
-import net.minecraft.core.Holder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.*;
 
@@ -41,16 +40,16 @@ public class StackConfigEntry extends BaseConfigEntry<LinkedHashMap<String, ICon
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IStackConfigEntry configEntry, LinkedHashMap<String, IConfigEntry<?>> value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IStackConfigEntry configEntry, LinkedHashMap<String, IConfigEntry<?>> value) {
         }
 
         @Override
-        public LinkedHashMap<String, IConfigEntry<?>> valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public LinkedHashMap<String, IConfigEntry<?>> valueFromNetwork(FriendlyByteBuf buf) {
             return null;
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IStackConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IStackConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeInt(configEntry.getDefaultValue().size());
             for (Map.Entry<String, IConfigEntry<?>> entry : configEntry.getDefaultValue().entrySet()) {
@@ -73,14 +72,13 @@ public class StackConfigEntry extends BaseConfigEntry<LinkedHashMap<String, ICon
 
         @SuppressWarnings("DuplicatedCode")
         @Override
-        public IStackConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IStackConfigEntry fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
             int defaultValueSize = buf.readInt();
             LinkedHashMap<String, IConfigEntry<?>> defaultValue = new LinkedHashMap<>();
             for (int i = 0; i < defaultValueSize; i++) {
                 String entryKey = buf.readUtf();
-                Optional<Holder.Reference<IConfigEntryType<?, ?>>> reference = YamlConfigRegistry.CONFIG_ENTRY.getHolder(buf.readResourceLocation());
-                IConfigEntryType<?, ?> type = reference.map(Holder.Reference::value).orElse(null);
+                IConfigEntryType<?, ?> type = YamlConfigRegistry.CONFIG_ENTRY.get(buf.readResourceLocation());
                 IConfigEntry<?> entry = Objects.requireNonNull(type).getSerializer().fromNetwork(buf);
                 defaultValue.put(entryKey, entry);
             }
@@ -89,8 +87,7 @@ public class StackConfigEntry extends BaseConfigEntry<LinkedHashMap<String, ICon
             LinkedHashMap<String, IConfigEntry<?>> value = new LinkedHashMap<>();
             for (int i = 0; i < size; i++) {
                 String entryKey = buf.readUtf();
-                Optional<Holder.Reference<IConfigEntryType<?, ?>>> reference = YamlConfigRegistry.CONFIG_ENTRY.getHolder(buf.readResourceLocation());
-                IConfigEntryType<?, ?> type = reference.map(Holder.Reference::value).orElse(null);
+                IConfigEntryType<?, ?> type = YamlConfigRegistry.CONFIG_ENTRY.get(buf.readResourceLocation());
                 IConfigEntry<?> entry = Objects.requireNonNull(type).getSerializer().fromNetwork(buf);
                 value.put(entryKey, entry);
             }

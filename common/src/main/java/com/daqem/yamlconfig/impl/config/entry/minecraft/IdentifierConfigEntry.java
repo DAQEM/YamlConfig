@@ -12,7 +12,7 @@ import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.config.entry.BaseConfigEntry;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
 public class IdentifierConfigEntry extends BaseConfigEntry<ResourceLocation> implements IIdentifierConfigEntry {
@@ -81,17 +81,17 @@ public class IdentifierConfigEntry extends BaseConfigEntry<ResourceLocation> imp
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IIdentifierConfigEntry configEntry, ResourceLocation value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IIdentifierConfigEntry configEntry, ResourceLocation value) {
             buf.writeResourceLocation(value);
         }
 
         @Override
-        public ResourceLocation valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public ResourceLocation valueFromNetwork(FriendlyByteBuf buf) {
             return buf.readResourceLocation();
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IIdentifierConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IIdentifierConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeResourceLocation(configEntry.get());
             buf.writeResourceLocation(configEntry.getDefaultValue());
@@ -100,7 +100,7 @@ public class IdentifierConfigEntry extends BaseConfigEntry<ResourceLocation> imp
         }
 
         @Override
-        public IIdentifierConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IIdentifierConfigEntry fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
             ResourceLocation value = buf.readResourceLocation();
             ResourceLocation defaultValue = buf.readResourceLocation();

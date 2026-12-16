@@ -1,0 +1,19 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "Apache-2.0"
+
+[[mods]]
+modId = "yamlconfig_test"
+version = "1.0.0"
+displayName = "YAML Config Test Mod"
+authors = "DAQEM"
+description = '''
+This is a test mod for YAML Config.
+'''
+
+[[dependencies.yamlconfig_test]]
+modId = "yamlconfig"
+mandatory = true
+versionRange = "[2.0.0,)"
+ordering = "AFTER"
+side = "BOTH"

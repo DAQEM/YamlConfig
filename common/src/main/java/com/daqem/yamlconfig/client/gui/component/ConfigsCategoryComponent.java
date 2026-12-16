@@ -7,8 +7,8 @@ import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.ConfigType;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.client.gui.screen.ConfigScreen;
+import com.daqem.yamlconfig.networking.YamlConfigNetworking;
 import com.daqem.yamlconfig.networking.c2s.ServerboundOpenConfigScreenPacket;
-import com.daqem.yamlconfig.platform.Services;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -29,7 +29,7 @@ public class ConfigsCategoryComponent extends AbstractComponent {
             throw new IllegalArgumentException("Configs list cannot be empty");
         }
 
-        IConfig firstConfig = configs.getFirst();
+        IConfig firstConfig = configs.get(0);
         TruncatedTextComponent title = new TruncatedTextComponent(4, TOP_MARGIN, WIDTH, firstConfig.getModName());
 
         this.configButtons = configs.stream()
@@ -38,7 +38,7 @@ public class ConfigsCategoryComponent extends AbstractComponent {
                             ConfigType type = config.getType();
                             switch (type) {
                                 case CLIENT -> Minecraft.getInstance().setScreen(new ConfigScreen(Minecraft.getInstance().screen, YamlConfig.CONFIG_MANAGER.getConfig(config.getModId(), config.getName())));
-                                case COMMON, SERVER -> Services.PLATFORM.sendToServer(new ServerboundOpenConfigScreenPacket(config.getModId(), config.getName()));
+                                case COMMON, SERVER -> YamlConfigNetworking.sendToServer(new ServerboundOpenConfigScreenPacket(config.getModId(), config.getName()));
                             }
                         }))
                 .toList();

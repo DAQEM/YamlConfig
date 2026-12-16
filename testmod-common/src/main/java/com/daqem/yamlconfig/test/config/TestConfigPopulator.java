@@ -84,7 +84,7 @@ public class TestConfigPopulator {
         builder.push("minecraft")
                 .withComments("Minecraft specific types and Enums");
 
-        builder.defineIdentifier("resource_location", ResourceLocation.fromNamespaceAndPath("minecraft", "dirt"));
+        builder.defineIdentifier("resource_location", new ResourceLocation("minecraft", "dirt"));
         builder.defineRegistry("item_registry", Items.DIAMOND_SWORD, BuiltInRegistries.ITEM);
         builder.defineRegistry("block_registry", Blocks.STONE, BuiltInRegistries.BLOCK);
         builder.defineEnum("difficulty_enum", Difficulty.HARD, Difficulty.class);

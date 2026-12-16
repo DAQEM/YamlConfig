@@ -1,5 +1,6 @@
 package com.daqem.yamlconfig.impl.config;
 
+import com.daqem.knot.api.codec.StreamCodec;
 import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.ConfigExtension;
 import com.daqem.yamlconfig.api.config.ConfigType;
@@ -14,9 +15,8 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigMapNode;
 import com.mojang.datafixers.util.Function5;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
 
 import java.io.*;
 import java.nio.file.Path;
@@ -218,7 +218,7 @@ public abstract class BaseConfig implements IConfig {
         return YamlConfig.translatable(modId);
     }
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, BaseConfig> STREAM_CODEC = StreamCodec.of(
+    public static final StreamCodec<FriendlyByteBuf, BaseConfig> STREAM_CODEC = StreamCodec.of(
             (buf, config) -> {
                 buf.writeEnum(config.getType());
 
@@ -266,7 +266,7 @@ public abstract class BaseConfig implements IConfig {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, T config) {
+        public void toNetwork(FriendlyByteBuf buf, T config) {
             buf.writeUtf(config.getModId());
             buf.writeUtf(config.getName());
             buf.writeEnum(config.getExtension());
@@ -277,7 +277,7 @@ public abstract class BaseConfig implements IConfig {
         }
 
         @Override
-        public T fromNetwork(RegistryFriendlyByteBuf buf) {
+        public T fromNetwork(FriendlyByteBuf buf) {
             String modId = buf.readUtf();
             String name = buf.readUtf();
             ConfigExtension extension = buf.readEnum(ConfigExtension.class);

@@ -11,7 +11,7 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 public class BooleanConfigEntry extends BaseConfigEntry<Boolean> implements IBooleanConfigEntry {
 
@@ -61,17 +61,17 @@ public class BooleanConfigEntry extends BaseConfigEntry<Boolean> implements IBoo
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IBooleanConfigEntry configEntry, Boolean value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IBooleanConfigEntry configEntry, Boolean value) {
             buf.writeBoolean(value);
         }
 
         @Override
-        public Boolean valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public Boolean valueFromNetwork(FriendlyByteBuf buf) {
             return buf.readBoolean();
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IBooleanConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IBooleanConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeBoolean(configEntry.getDefaultValue());
             buf.writeBoolean(configEntry.get());
@@ -79,7 +79,7 @@ public class BooleanConfigEntry extends BaseConfigEntry<Boolean> implements IBoo
         }
 
         @Override
-        public IBooleanConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IBooleanConfigEntry fromNetwork(FriendlyByteBuf buf) {
             BooleanConfigEntry configEntry = new BooleanConfigEntry(buf.readUtf(), buf.readBoolean());
             configEntry.set(buf.readBoolean());
             configEntry.getComments().fromNetwork(buf);

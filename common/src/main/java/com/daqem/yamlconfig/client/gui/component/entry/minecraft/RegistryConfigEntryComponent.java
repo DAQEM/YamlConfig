@@ -5,7 +5,6 @@ import com.daqem.uilib.util.ValidationErrors;
 import com.daqem.yamlconfig.api.config.entry.minecraft.IRegistryConfigEntry;
 import com.daqem.yamlconfig.client.gui.component.entry.BaseConfigEntryComponent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -54,8 +53,7 @@ public class RegistryConfigEntryComponent<T> extends BaseConfigEntryComponent<IR
     @Override
     public boolean isOriginalValue() {
         T defaultValue = getConfigEntry().getDefaultValue();
-        Optional<Holder.Reference<T>> value = getConfigEntry().getRegistry().getHolder(ResourceLocation.parse(this.editBoxWidget.getValue()));
-        return value.isPresent() && defaultValue == value.get().value();
+        return getEnteredValue().filter(value -> value == defaultValue).isPresent();
     }
 
     @Override
@@ -68,8 +66,15 @@ public class RegistryConfigEntryComponent<T> extends BaseConfigEntryComponent<IR
     @Override
     public void applyValue() {
         if (this.editBoxWidget.hasInputValidationErrors()) return;
-        Optional<Holder.Reference<T>> reference = getConfigEntry().getRegistry().getHolder(ResourceLocation.parse(this.editBoxWidget.getValue()));
-        reference.ifPresent(tReference -> getConfigEntry().set(tReference.value()));
+        getEnteredValue().ifPresent(value -> getConfigEntry().set(value));
+    }
+
+    /**
+     * Called every frame while the user is typing, so an invalid id has to give an empty value instead of an exception.
+     */
+    private Optional<T> getEnteredValue() {
+        return Optional.ofNullable(ResourceLocation.tryParse(this.editBoxWidget.getValue()))
+                .flatMap(id -> getConfigEntry().getRegistry().getOptional(id));
     }
 
     @Override

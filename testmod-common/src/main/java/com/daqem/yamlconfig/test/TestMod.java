@@ -42,6 +42,6 @@ public class TestMod {
     }
 
     public static ResourceLocation getId(String id) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, id);
+        return new ResourceLocation(MOD_ID, id);
     }
 }

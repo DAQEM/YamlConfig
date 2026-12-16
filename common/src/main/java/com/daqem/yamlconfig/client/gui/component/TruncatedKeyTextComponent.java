@@ -29,7 +29,7 @@ public class TruncatedKeyTextComponent extends TruncatedTextComponent {
     @Override
     public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
-        if (configEntry != null && this.getRectangle().containsPoint(mouseX, mouseY)) {
+        if (configEntry != null && this.isHovered(mouseX, mouseY)) {
             List<String> comments = configEntry
                     .getComments()
                     .getComments(false);
@@ -47,6 +47,11 @@ public class TruncatedKeyTextComponent extends TruncatedTextComponent {
                         false);
             }
         }
+    }
+
+    private boolean isHovered(int mouseX, int mouseY) {
+        ScreenRectangle rectangle = this.getRectangle();
+        return mouseX >= rectangle.left() && mouseX < rectangle.right() && mouseY >= rectangle.top() && mouseY < rectangle.bottom();
     }
 
     @Override

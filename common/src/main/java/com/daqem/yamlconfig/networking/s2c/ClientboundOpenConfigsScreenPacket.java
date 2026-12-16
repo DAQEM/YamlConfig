@@ -1,12 +1,12 @@
 package com.daqem.yamlconfig.networking.s2c;
 
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.impl.config.BaseConfig;
 import com.daqem.yamlconfig.networking.YamlConfigNetworking;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -17,7 +17,7 @@ public class ClientboundOpenConfigsScreenPacket implements CustomPacketPayload {
 
     public final HashMap<String, List<IConfig>> configs;
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundOpenConfigsScreenPacket> STREAM_CODEC =
+    public static final StreamCodec<FriendlyByteBuf, ClientboundOpenConfigsScreenPacket> STREAM_CODEC =
             ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, IConfig.CONFIG_LIST_CODEC)
                     .map(ClientboundOpenConfigsScreenPacket::new, packet -> packet.configs);
 

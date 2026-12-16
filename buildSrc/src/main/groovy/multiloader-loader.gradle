@@ -11,10 +11,13 @@ configurations {
         canBeResolved = true
     }
 
+    // Relocated into the published jar, so these are left out of the published dependencies
     shadowBundle {
         canBeResolved = true
         canBeConsumed = false
     }
+    compileOnly.extendsFrom shadowBundle
+    runtimeClasspath.extendsFrom shadowBundle
 }
 
 dependencies {
@@ -26,6 +29,14 @@ dependencies {
     }
     commonJava project(path: ':common', configuration: 'commonJava')
     commonResources project(path: ':common', configuration: 'commonResources')
+
+    shadowBundle "org.snakeyaml:snakeyaml-engine:${project.yaml_version}"
+    shadowBundle "com.electronwill.night-config:toml:${project.toml_version}"
+    shadowBundle "com.electronwill.night-config:core:${project.toml_version}"
+    shadowBundle "blue.endless:jankson:${project.json5_version}"
+    shadowBundle("org.spongepowered:configurate-hocon:${project.hocon_version}") {
+        exclude group: 'org.checkerframework'
+    }
 }
 
 tasks.named('compileJava', JavaCompile) {
@@ -48,6 +59,10 @@ tasks.named('sourcesJar', Jar) {
 shadowJar {
     configurations = [project.configurations.shadowBundle]
 
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${mod_name}" }
+    }
+
     // YAML
     relocate "org.snakeyaml", "com.daqem.yamlconfig.libs.snakeyaml"
 
@@ -65,6 +80,10 @@ shadowJar {
     archiveClassifier = ""
 
     mergeServiceFiles()
+}
+
+shadow {
+    addShadowVariantIntoJavaComponent = false
 }
 
 assemble.dependsOn shadowJar

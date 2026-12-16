@@ -9,7 +9,7 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 public class IntegerConfigEntry extends BaseNumericConfigEntry<Integer> implements IIntegerConfigEntry {
 
@@ -50,17 +50,17 @@ public class IntegerConfigEntry extends BaseNumericConfigEntry<Integer> implemen
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IIntegerConfigEntry configEntry, Integer value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IIntegerConfigEntry configEntry, Integer value) {
             buf.writeInt(value);
         }
 
         @Override
-        public Integer valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public Integer valueFromNetwork(FriendlyByteBuf buf) {
             return buf.readInt();
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IIntegerConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IIntegerConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeInt(configEntry.getDefaultValue());
             buf.writeInt(configEntry.getMinValue());
@@ -70,7 +70,7 @@ public class IntegerConfigEntry extends BaseNumericConfigEntry<Integer> implemen
         }
 
         @Override
-        public IIntegerConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IIntegerConfigEntry fromNetwork(FriendlyByteBuf buf) {
             IntegerConfigEntry configEntry = new IntegerConfigEntry(
                     buf.readUtf(),
                     buf.readInt(),

@@ -2,6 +2,7 @@ package com.daqem.yamlconfig;
 
 import com.daqem.yamlconfig.api.config.IConfigManager;
 import com.daqem.yamlconfig.impl.config.ConfigManager;
+import com.daqem.yamlconfig.networking.YamlConfigNetworking;
 import com.daqem.yamlconfig.registry.YamlConfigRegistry;
 import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
@@ -17,10 +18,11 @@ public class YamlConfig {
 
     public static void init() {
         YamlConfigRegistry.init();
+        YamlConfigNetworking.init();
     }
 
     public static ResourceLocation getId(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+        return new ResourceLocation(MOD_ID, path);
     }
 
     public static MutableComponent translatable(String key) {

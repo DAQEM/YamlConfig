@@ -1,5 +1,7 @@
 package com.daqem.yamlconfig.impl.config.entry.map.numeric;
 
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.map.numeric.IIntegerMapConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.serializer.IConfigEntrySerializer;
@@ -11,9 +13,7 @@ import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigMapNode;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -68,17 +68,17 @@ public class IntegerMapConfigEntry extends BaseNumericMapConfigEntry<Integer> im
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IIntegerMapConfigEntry configEntry, Map<String, Integer> value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IIntegerMapConfigEntry configEntry, Map<String, Integer> value) {
             MAP_CODEC.encode(buf, value);
         }
 
         @Override
-        public Map<String, Integer> valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public Map<String, Integer> valueFromNetwork(FriendlyByteBuf buf) {
             return MAP_CODEC.decode(buf);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IIntegerMapConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IIntegerMapConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             MAP_CODEC.encode(buf, configEntry.getDefaultValue());
             buf.writeInt(configEntry.getMinLength());
@@ -90,7 +90,7 @@ public class IntegerMapConfigEntry extends BaseNumericMapConfigEntry<Integer> im
         }
 
         @Override
-        public IIntegerMapConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IIntegerMapConfigEntry fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
             Map<String, Integer> defaultValue = MAP_CODEC.decode(buf);
             int minLength = buf.readInt();

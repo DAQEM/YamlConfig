@@ -9,7 +9,7 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 public class DoubleConfigEntry extends BaseNumericConfigEntry<Double> implements IDoubleConfigEntry {
 
@@ -50,17 +50,17 @@ public class DoubleConfigEntry extends BaseNumericConfigEntry<Double> implements
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IDoubleConfigEntry configEntry, Double value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IDoubleConfigEntry configEntry, Double value) {
             buf.writeDouble(value);
         }
 
         @Override
-        public Double valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public Double valueFromNetwork(FriendlyByteBuf buf) {
             return buf.readDouble();
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IDoubleConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IDoubleConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeDouble(configEntry.getDefaultValue());
             buf.writeDouble(configEntry.getMinValue());
@@ -70,7 +70,7 @@ public class DoubleConfigEntry extends BaseNumericConfigEntry<Double> implements
         }
 
         @Override
-        public IDoubleConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IDoubleConfigEntry fromNetwork(FriendlyByteBuf buf) {
             DoubleConfigEntry configEntry = new DoubleConfigEntry(
                     buf.readUtf(),
                     buf.readDouble(),

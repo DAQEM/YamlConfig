@@ -9,7 +9,7 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 public class LongConfigEntry extends BaseNumericConfigEntry<Long> implements ILongConfigEntry {
 
@@ -50,17 +50,17 @@ public class LongConfigEntry extends BaseNumericConfigEntry<Long> implements ILo
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, ILongConfigEntry configEntry, Long value) {
+        public void valueToNetwork(FriendlyByteBuf buf, ILongConfigEntry configEntry, Long value) {
             buf.writeLong(value);
         }
 
         @Override
-        public Long valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public Long valueFromNetwork(FriendlyByteBuf buf) {
             return buf.readLong();
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ILongConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, ILongConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeLong(configEntry.getDefaultValue());
             buf.writeLong(configEntry.getMinValue());
@@ -70,7 +70,7 @@ public class LongConfigEntry extends BaseNumericConfigEntry<Long> implements ILo
         }
 
         @Override
-        public ILongConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public ILongConfigEntry fromNetwork(FriendlyByteBuf buf) {
             LongConfigEntry configEntry = new LongConfigEntry(
                     buf.readUtf(),
                     buf.readLong(),
