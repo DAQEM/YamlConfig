@@ -13,15 +13,20 @@ import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
 import net.minecraft.network.FriendlyByteBuf;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 public class EnumConfigEntry<E extends Enum<E>> extends BaseConfigEntry<E> implements IEnumConfigEntry<E> {
 
+    // A packet may only refer to an enum that a local config has already declared.
+    private static final Map<String, Class<? extends Enum<?>>> DECLARED_ENUMS = new ConcurrentHashMap<>();
     private final Class<E> enumClass;
 
     public EnumConfigEntry(String key, E defaultValue, Class<E> enumClass) {
         super(key, defaultValue);
         this.enumClass = enumClass;
+        DECLARED_ENUMS.putIfAbsent(enumClass.getName(), enumClass);
     }
 
     @Override
@@ -83,13 +88,16 @@ public class EnumConfigEntry<E extends Enum<E>> extends BaseConfigEntry<E> imple
 
         @Override
         public E valueFromNetwork(FriendlyByteBuf buf) {
-            try {
-                //noinspection unchecked
-                Class<E> enumClass = (Class<E>) Class.forName(buf.readUtf());
-                return buf.readEnum(enumClass);
-            } catch (ClassNotFoundException e) {
-                throw new RuntimeException(e);
+            return buf.readEnum(declaredEnum(buf.readUtf()));
+        }
+
+        @SuppressWarnings("unchecked")
+        private Class<E> declaredEnum(String name) {
+            Class<? extends Enum<?>> type = DECLARED_ENUMS.get(name);
+            if (type == null) {
+                throw new IllegalArgumentException("Unknown config enum type");
             }
+            return (Class<E>) type;
         }
 
         @Override
@@ -107,16 +115,11 @@ public class EnumConfigEntry<E extends Enum<E>> extends BaseConfigEntry<E> imple
             String enumClassName = buf.readUtf();
             String enumValue = buf.readUtf();
             String defaultEnumValue = buf.readUtf();
-            try {
-                //noinspection unchecked
-                Class<E> enumClass = (Class<E>) Class.forName(enumClassName);
-                EnumConfigEntry<E> configEntry = new EnumConfigEntry<>(key, Enum.valueOf(enumClass, defaultEnumValue), enumClass);
-                configEntry.set(Enum.valueOf(enumClass, enumValue));
-                configEntry.getComments().fromNetwork(buf);
-                return configEntry;
-            } catch (ClassNotFoundException e) {
-                throw new RuntimeException(e);
-            }
+            Class<E> enumClass = declaredEnum(enumClassName);
+            EnumConfigEntry<E> configEntry = new EnumConfigEntry<>(key, Enum.valueOf(enumClass, defaultEnumValue), enumClass);
+            configEntry.set(Enum.valueOf(enumClass, enumValue));
+            configEntry.getComments().fromNetwork(buf);
+            return configEntry;
         }
     }
 }
