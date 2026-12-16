@@ -1,5 +1,7 @@
 package com.daqem.yamlconfig.impl.config.entry.list;
 
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.daqem.yamlconfig.api.config.entry.comment.IComments;
 import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.list.IStringListConfigEntry;
@@ -14,9 +16,7 @@ import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigListNode;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -137,17 +137,17 @@ public class StringListConfigEntry extends BaseListConfigEntry<String> implement
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IStringListConfigEntry configEntry, List<String> value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IStringListConfigEntry configEntry, List<String> value) {
             LIST_CODEC.encode(buf, value);
         }
 
         @Override
-        public List<String> valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public List<String> valueFromNetwork(FriendlyByteBuf buf) {
             return LIST_CODEC.decode(buf);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IStringListConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IStringListConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             LIST_CODEC.encode(buf, configEntry.get());
             LIST_CODEC.encode(buf, configEntry.getDefaultValue());
@@ -159,7 +159,7 @@ public class StringListConfigEntry extends BaseListConfigEntry<String> implement
         }
 
         @Override
-        public IStringListConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IStringListConfigEntry fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
             List<String> value = LIST_CODEC.decode(buf);
             List<String> defaultValue = LIST_CODEC.decode(buf);

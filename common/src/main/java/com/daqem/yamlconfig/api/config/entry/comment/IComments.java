@@ -1,8 +1,8 @@
 package com.daqem.yamlconfig.api.config.entry.comment;
 
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 
 import java.util.ArrayList;
 import java.util.List;

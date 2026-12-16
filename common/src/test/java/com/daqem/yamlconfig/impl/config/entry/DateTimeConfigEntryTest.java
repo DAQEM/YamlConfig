@@ -2,8 +2,7 @@ package com.daqem.yamlconfig.impl.config.entry;
 
 import com.daqem.yamlconfig.api.config.entry.IDateTimeConfigEntry;
 import io.netty.buffer.Unpooled;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -38,7 +37,7 @@ class DateTimeConfigEntryTest {
         entry.set(VALUE);
 
         DateTimeConfigEntry.Serializer serializer = new DateTimeConfigEntry.Serializer();
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         serializer.toNetwork(buf, entry);
         IDateTimeConfigEntry decoded = serializer.fromNetwork(buf);
 

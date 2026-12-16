@@ -1,7 +1,7 @@
 package com.daqem.yamlconfig.api.config.serializer;
 
 import com.daqem.yamlconfig.api.config.IConfig;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 /**
  * Serializer interface for serializing and deserializing configuration objects to and from network buffers.
@@ -16,7 +16,7 @@ public interface IConfigSerializer<T extends IConfig> {
      * @param buf    the network buffer to write to
      * @param config the configuration object to serialize
      */
-    void toNetwork(RegistryFriendlyByteBuf buf, T config);
+    void toNetwork(FriendlyByteBuf buf, T config);
 
     /**
      * Deserializes a configuration object from the provided network buffer.
@@ -24,5 +24,5 @@ public interface IConfigSerializer<T extends IConfig> {
      * @param buf the network buffer to read from
      * @return the deserialized configuration object
      */
-    T fromNetwork(RegistryFriendlyByteBuf buf);
+    T fromNetwork(FriendlyByteBuf buf);
 }

@@ -1,12 +1,12 @@
 package com.daqem.yamlconfig.networking.s2c;
 
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import com.daqem.yamlconfig.api.config.ConfigType;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.api.config.serializer.IConfigSerializer;
 import com.daqem.yamlconfig.networking.YamlConfigNetworking;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.NotNull;
 
 public class ClientboundOpenConfigScreenPacket implements CustomPacketPayload {
@@ -14,7 +14,7 @@ public class ClientboundOpenConfigScreenPacket implements CustomPacketPayload {
     public final IConfig config;
 
     @SuppressWarnings("unchecked")
-    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundOpenConfigScreenPacket> STREAM_CODEC = StreamCodec.of(
+    public static final StreamCodec<FriendlyByteBuf, ClientboundOpenConfigScreenPacket> STREAM_CODEC = StreamCodec.of(
             (buf, packet) -> {
                 buf.writeEnum(packet.config.getType());
                 ((IConfigSerializer<IConfig>) packet.config.getType().getSerializer()).toNetwork(buf, packet.config);

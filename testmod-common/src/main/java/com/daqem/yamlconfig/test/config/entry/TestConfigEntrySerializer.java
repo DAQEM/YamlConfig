@@ -6,7 +6,6 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public class TestConfigEntrySerializer implements IConfigEntrySerializer<TestConfigEntry, String> {
 
@@ -26,17 +25,17 @@ public class TestConfigEntrySerializer implements IConfigEntrySerializer<TestCon
     }
 
     @Override
-    public void valueToNetwork(RegistryFriendlyByteBuf buf, TestConfigEntry configEntry, String value) {
+    public void valueToNetwork(FriendlyByteBuf buf, TestConfigEntry configEntry, String value) {
         buf.writeUtf(value);
     }
 
     @Override
-    public String valueFromNetwork(RegistryFriendlyByteBuf buf) {
+    public String valueFromNetwork(FriendlyByteBuf buf) {
         return buf.readUtf();
     }
 
     @Override
-    public void toNetwork(RegistryFriendlyByteBuf buf, TestConfigEntry configEntry) {
+    public void toNetwork(FriendlyByteBuf buf, TestConfigEntry configEntry) {
         buf.writeUtf(configEntry.getKey());
         buf.writeUtf(configEntry.getDefaultValue());
         buf.writeUtf(configEntry.get());
@@ -44,7 +43,7 @@ public class TestConfigEntrySerializer implements IConfigEntrySerializer<TestCon
     }
 
     @Override
-    public TestConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+    public TestConfigEntry fromNetwork(FriendlyByteBuf buf) {
         TestConfigEntry entry = new TestConfigEntry(buf.readUtf(), buf.readUtf());
         entry.set(buf.readUtf());
         entry.getComments().fromNetwork(buf);

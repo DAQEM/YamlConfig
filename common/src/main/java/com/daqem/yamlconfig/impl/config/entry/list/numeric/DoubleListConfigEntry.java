@@ -1,5 +1,7 @@
 package com.daqem.yamlconfig.impl.config.entry.list.numeric;
 
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.list.numeric.IDoubleListConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.serializer.IConfigEntrySerializer;
@@ -12,9 +14,7 @@ import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigListNode;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,17 +69,17 @@ public class DoubleListConfigEntry extends BaseNumericListConfigEntry<Double> im
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IDoubleListConfigEntry configEntry, List<Double> value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IDoubleListConfigEntry configEntry, List<Double> value) {
             LIST_CODEC.encode(buf, value);
         }
 
         @Override
-        public List<Double> valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public List<Double> valueFromNetwork(FriendlyByteBuf buf) {
             return LIST_CODEC.decode(buf);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IDoubleListConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IDoubleListConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             LIST_CODEC.encode(buf, configEntry.get());
             LIST_CODEC.encode(buf, configEntry.getDefaultValue());
@@ -91,7 +91,7 @@ public class DoubleListConfigEntry extends BaseNumericListConfigEntry<Double> im
         }
 
         @Override
-        public IDoubleListConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IDoubleListConfigEntry fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
             List<Double> value = LIST_CODEC.decode(buf);
             List<Double> defaultValue = LIST_CODEC.decode(buf);

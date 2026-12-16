@@ -1,5 +1,7 @@
 package com.daqem.yamlconfig.impl.config.entry.map.numeric;
 
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.map.numeric.IFloatMapConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.serializer.IConfigEntrySerializer;
@@ -11,9 +13,7 @@ import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigMapNode;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -68,17 +68,17 @@ public class FloatMapConfigEntry extends BaseNumericMapConfigEntry<Float> implem
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IFloatMapConfigEntry configEntry, Map<String, Float> value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IFloatMapConfigEntry configEntry, Map<String, Float> value) {
             MAP_CODEC.encode(buf, value);
         }
 
         @Override
-        public Map<String, Float> valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public Map<String, Float> valueFromNetwork(FriendlyByteBuf buf) {
             return MAP_CODEC.decode(buf);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IFloatMapConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IFloatMapConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             MAP_CODEC.encode(buf, configEntry.getDefaultValue());
             buf.writeInt(configEntry.getMinLength());
@@ -90,7 +90,7 @@ public class FloatMapConfigEntry extends BaseNumericMapConfigEntry<Float> implem
         }
 
         @Override
-        public IFloatMapConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IFloatMapConfigEntry fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
             Map<String, Float> defaultValue = MAP_CODEC.decode(buf);
             int minLength = buf.readInt();

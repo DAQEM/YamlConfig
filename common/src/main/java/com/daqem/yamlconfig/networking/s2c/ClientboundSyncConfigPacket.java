@@ -1,16 +1,15 @@
 package com.daqem.yamlconfig.networking.s2c;
 
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.type.IConfigEntryType;
 import com.daqem.yamlconfig.networking.YamlConfigNetworking;
 import com.daqem.yamlconfig.registry.YamlConfigRegistry;
-import net.minecraft.core.Holder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,7 +22,7 @@ public class ClientboundSyncConfigPacket implements CustomPacketPayload {
     public final IConfig config;
     public final Map<String, ?> data;
 
-    private static final StreamCodec<RegistryFriendlyByteBuf, Object> SYNC_VALUE_CODEC = StreamCodec.of(
+    private static final StreamCodec<FriendlyByteBuf, Object> SYNC_VALUE_CODEC = StreamCodec.of(
             (buf, obj) -> {
                 if (obj instanceof IConfigEntry<?> entry) {
                     buf.writeResourceLocation(entry.getType().getId());
@@ -34,18 +33,16 @@ public class ClientboundSyncConfigPacket implements CustomPacketPayload {
             },
             buf -> {
                 ResourceLocation typeId = buf.readResourceLocation();
-                IConfigEntryType<?, ?> type = YamlConfigRegistry.CONFIG_ENTRY.getHolder(typeId)
-                        .map(Holder.Reference::value)
-                        .orElse(null);
+                IConfigEntryType<?, ?> type = YamlConfigRegistry.CONFIG_ENTRY.get(typeId);
                 return Objects.requireNonNull(type).getSerializer().valueFromNetwork(buf);
             }
     );
 
-    private static final StreamCodec<RegistryFriendlyByteBuf, Map<String, Object>> SYNC_DATA_CODEC =
+    private static final StreamCodec<FriendlyByteBuf, Map<String, Object>> SYNC_DATA_CODEC =
             ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, SYNC_VALUE_CODEC);
 
     @SuppressWarnings("unchecked")
-    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSyncConfigPacket> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSyncConfigPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             packet -> packet.config.getModId(),
             ByteBufCodecs.STRING_UTF8,

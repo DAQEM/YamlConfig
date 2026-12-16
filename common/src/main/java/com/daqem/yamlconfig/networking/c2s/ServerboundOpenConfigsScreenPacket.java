@@ -1,13 +1,12 @@
 package com.daqem.yamlconfig.networking.c2s;
 
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.networking.YamlConfigNetworking;
 import com.daqem.yamlconfig.networking.s2c.ClientboundOpenConfigsScreenPacket;
-import com.daqem.yamlconfig.platform.Services;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,7 +17,7 @@ import java.util.stream.Collectors;
 
 public class ServerboundOpenConfigsScreenPacket implements CustomPacketPayload {
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundOpenConfigsScreenPacket> STREAM_CODEC = StreamCodec.of(
+    public static final StreamCodec<FriendlyByteBuf, ServerboundOpenConfigsScreenPacket> STREAM_CODEC = StreamCodec.of(
             (buf, packet) -> {
             },
             buf -> {
@@ -39,7 +38,7 @@ public class ServerboundOpenConfigsScreenPacket implements CustomPacketPayload {
                     .collect(Collectors.groupingBy(IConfig::getModId)));
         }
 
-        Services.PLATFORM.sendToPlayer(
+        YamlConfigNetworking.sendToPlayer(
                 serverPlayer,
                 new ClientboundOpenConfigsScreenPacket(configMap)
         );

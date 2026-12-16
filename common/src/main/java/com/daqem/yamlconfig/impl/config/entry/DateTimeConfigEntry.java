@@ -11,7 +11,7 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -93,17 +93,17 @@ public class DateTimeConfigEntry extends BaseConfigEntry<LocalDateTime> implemen
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IDateTimeConfigEntry configEntry, LocalDateTime value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IDateTimeConfigEntry configEntry, LocalDateTime value) {
             buf.writeLong(value.toEpochSecond(ZoneOffset.UTC));
         }
 
         @Override
-        public LocalDateTime valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public LocalDateTime valueFromNetwork(FriendlyByteBuf buf) {
             return LocalDateTime.ofEpochSecond(buf.readLong(), 0, ZoneOffset.UTC);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IDateTimeConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IDateTimeConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeLong(configEntry.get().toEpochSecond(ZoneOffset.UTC));
             buf.writeLong(configEntry.getDefaultValue().toEpochSecond(ZoneOffset.UTC));
@@ -113,7 +113,7 @@ public class DateTimeConfigEntry extends BaseConfigEntry<LocalDateTime> implemen
         }
 
         @Override
-        public IDateTimeConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IDateTimeConfigEntry fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
             LocalDateTime value = LocalDateTime.ofEpochSecond(buf.readLong(), 0, ZoneOffset.UTC);
             LocalDateTime defaultValue = LocalDateTime.ofEpochSecond(buf.readLong(), 0, ZoneOffset.UTC);

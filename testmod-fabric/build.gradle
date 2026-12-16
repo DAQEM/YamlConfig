@@ -1,6 +1,6 @@
 plugins {
     id 'multiloader-common'
-    id 'net.fabricmc.fabric-loom-remap'
+    id 'fabric-loom'
 }
 
 configurations {
@@ -28,6 +28,7 @@ dependencies {
     testCommonJava project(path: ':testmod-common', configuration: 'commonJava')
     testCommonResources project(path: ':testmod-common', configuration: 'commonResources')
 
+    modImplementation "com.daqem.knot:knot-fabric:${project.knot_version}"
     modImplementation "com.daqem.uilib:uilib-fabric:${project.uilib_version}"
     implementation "org.snakeyaml:snakeyaml-engine:${project.yaml_version}"
     implementation "com.electronwill.night-config:toml:${project.toml_version}"

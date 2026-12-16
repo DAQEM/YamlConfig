@@ -11,7 +11,7 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.stream.Stream;
 
@@ -76,13 +76,13 @@ public class EnumConfigEntry<E extends Enum<E>> extends BaseConfigEntry<E> imple
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IEnumConfigEntry<E> configEntry, E value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IEnumConfigEntry<E> configEntry, E value) {
             buf.writeUtf(configEntry.getEnumClass().getName());
             buf.writeEnum(value);
         }
 
         @Override
-        public E valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public E valueFromNetwork(FriendlyByteBuf buf) {
             try {
                 //noinspection unchecked
                 Class<E> enumClass = (Class<E>) Class.forName(buf.readUtf());
@@ -93,7 +93,7 @@ public class EnumConfigEntry<E extends Enum<E>> extends BaseConfigEntry<E> imple
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IEnumConfigEntry<E> configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IEnumConfigEntry<E> configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeUtf(configEntry.getEnumClass().getName());
             buf.writeUtf(configEntry.get().name());
@@ -102,7 +102,7 @@ public class EnumConfigEntry<E extends Enum<E>> extends BaseConfigEntry<E> imple
         }
 
         @Override
-        public IEnumConfigEntry<E> fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IEnumConfigEntry<E> fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
             String enumClassName = buf.readUtf();
             String enumValue = buf.readUtf();

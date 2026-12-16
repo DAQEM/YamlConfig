@@ -1,13 +1,12 @@
 package com.daqem.yamlconfig.networking.c2s;
 
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.networking.YamlConfigNetworking;
 import com.daqem.yamlconfig.networking.s2c.ClientboundOpenConfigScreenPacket;
-import com.daqem.yamlconfig.platform.Services;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,7 +17,7 @@ public class ServerboundOpenConfigScreenPacket implements CustomPacketPayload {
 
     public final IConfig config;
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundOpenConfigScreenPacket> STREAM_CODEC = StreamCodec.of(
+    public static final StreamCodec<FriendlyByteBuf, ServerboundOpenConfigScreenPacket> STREAM_CODEC = StreamCodec.of(
             (buf, packet) -> {
                 buf.writeUtf(packet.modId);
                 buf.writeUtf(packet.configName);
@@ -46,7 +45,7 @@ public class ServerboundOpenConfigScreenPacket implements CustomPacketPayload {
     public void handleServerSide(ServerPlayer serverPlayer) {
 
         if (serverPlayer.hasPermissions(2)) {
-            Services.PLATFORM.sendToPlayer(
+            YamlConfigNetworking.sendToPlayer(
                     serverPlayer,
                     new ClientboundOpenConfigScreenPacket(this.config)
             );

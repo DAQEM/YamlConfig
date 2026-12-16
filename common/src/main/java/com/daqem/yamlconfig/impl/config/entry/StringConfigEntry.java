@@ -11,7 +11,7 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -130,17 +130,17 @@ public class StringConfigEntry extends BaseConfigEntry<String> implements IStrin
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IStringConfigEntry configEntry, String value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IStringConfigEntry configEntry, String value) {
             buf.writeUtf(value);
         }
 
         @Override
-        public String valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public String valueFromNetwork(FriendlyByteBuf buf) {
             return buf.readUtf();
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IStringConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IStringConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeUtf(configEntry.getDefaultValue());
             buf.writeInt(configEntry.getMinLength());
@@ -150,7 +150,7 @@ public class StringConfigEntry extends BaseConfigEntry<String> implements IStrin
         }
 
         @Override
-        public IStringConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IStringConfigEntry fromNetwork(FriendlyByteBuf buf) {
             StringConfigEntry configEntry = new StringConfigEntry(
                     buf.readUtf(),
                     buf.readUtf(),

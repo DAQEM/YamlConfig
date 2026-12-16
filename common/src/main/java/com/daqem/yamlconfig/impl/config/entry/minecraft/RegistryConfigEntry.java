@@ -15,7 +15,7 @@ import com.daqem.yamlconfig.impl.node.ConfigValueNode;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -79,13 +79,13 @@ public class RegistryConfigEntry<T> extends BaseConfigEntry<T> implements IRegis
             if (node instanceof IValueNode<?> valueNode && valueNode.getValue() != null) {
                 ResourceLocation rl = ResourceLocation.tryParse(valueNode.getValue().toString());
                 if (rl != null) {
-                    configEntry.getRegistry().getHolder(rl).ifPresent(ref -> configEntry.set(ref.value()));
+                    configEntry.getRegistry().getOptional(rl).ifPresent(configEntry::set);
                 }
             }
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IRegistryConfigEntry<T> configEntry, T value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IRegistryConfigEntry<T> configEntry, T value) {
             buf.writeResourceKey(configEntry.getRegistry().key());
             ResourceLocation resourceLocation = configEntry.getRegistry().getKey(value);
             buf.writeResourceLocation(Objects.requireNonNull(resourceLocation));
@@ -93,15 +93,15 @@ public class RegistryConfigEntry<T> extends BaseConfigEntry<T> implements IRegis
 
         @Override
         @SuppressWarnings("unchecked")
-        public T valueFromNetwork(RegistryFriendlyByteBuf buf) {
-            ResourceKey<Registry<Object>> key = (ResourceKey<Registry<Object>>) buf.readRegistryKey();
+        public T valueFromNetwork(FriendlyByteBuf buf) {
+            ResourceKey<Registry<Object>> key = ResourceKey.createRegistryKey(buf.readResourceLocation());
             ResourceLocation resourceLocation = buf.readResourceLocation();
             Optional<Holder.Reference<Registry<Object>>> reference = ((Registry<Registry<Object>>) BuiltInRegistries.REGISTRY).getHolder(key);
-            return (T) reference.map(registry -> registry.value().getHolder(resourceLocation).get().value()).orElse(null);
+            return (T) reference.map(registry -> registry.value().getOptional(resourceLocation).orElseThrow()).orElse(null);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IRegistryConfigEntry<T> configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IRegistryConfigEntry<T> configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeResourceKey(configEntry.getRegistry().key());
             buf.writeResourceLocation(Objects.requireNonNull(configEntry.getRegistry().getKey(configEntry.get())));
@@ -111,14 +111,14 @@ public class RegistryConfigEntry<T> extends BaseConfigEntry<T> implements IRegis
 
         @Override
         @SuppressWarnings("unchecked")
-        public IRegistryConfigEntry<T> fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IRegistryConfigEntry<T> fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
-            ResourceKey<Registry<Object>> registryKey = (ResourceKey<Registry<Object>>) buf.readRegistryKey();
+            ResourceKey<Registry<Object>> registryKey = ResourceKey.createRegistryKey(buf.readResourceLocation());
             ResourceLocation resourceLocation = buf.readResourceLocation();
             ResourceLocation defaultIdentifier = buf.readResourceLocation();
             Optional<Holder.Reference<Registry<Object>>> reference = ((Registry<Registry<Object>>) BuiltInRegistries.REGISTRY).getHolder(registryKey);
-            RegistryConfigEntry<Object> configEntry = new RegistryConfigEntry<>(key, reference.map(registry -> registry.value().getHolder(defaultIdentifier).get().value()).orElse(null), reference.map(Holder.Reference::value).orElse(null));
-            configEntry.set(reference.map(registry -> registry.value().getHolder(resourceLocation).get().value()).orElse(null));
+            RegistryConfigEntry<Object> configEntry = new RegistryConfigEntry<>(key, reference.map(registry -> registry.value().getOptional(defaultIdentifier).orElseThrow()).orElse(null), reference.map(Holder.Reference::value).orElse(null));
+            configEntry.set(reference.map(registry -> registry.value().getOptional(resourceLocation).orElseThrow()).orElse(null));
             configEntry.getComments().fromNetwork(buf);
             return (IRegistryConfigEntry<T>) configEntry;
         }

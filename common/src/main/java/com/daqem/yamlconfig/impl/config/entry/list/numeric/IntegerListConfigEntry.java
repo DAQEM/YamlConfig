@@ -1,5 +1,7 @@
 package com.daqem.yamlconfig.impl.config.entry.list.numeric;
 
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.list.numeric.IIntegerListConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.serializer.IConfigEntrySerializer;
@@ -12,9 +14,7 @@ import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigListNode;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,17 +69,17 @@ public class IntegerListConfigEntry extends BaseNumericListConfigEntry<Integer> 
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IIntegerListConfigEntry configEntry, List<Integer> value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IIntegerListConfigEntry configEntry, List<Integer> value) {
             LIST_CODEC.encode(buf, value);
         }
 
         @Override
-        public List<Integer> valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public List<Integer> valueFromNetwork(FriendlyByteBuf buf) {
             return LIST_CODEC.decode(buf);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IIntegerListConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IIntegerListConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             LIST_CODEC.encode(buf, configEntry.get());
             LIST_CODEC.encode(buf, configEntry.getDefaultValue());
@@ -91,7 +91,7 @@ public class IntegerListConfigEntry extends BaseNumericListConfigEntry<Integer> 
         }
 
         @Override
-        public IIntegerListConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IIntegerListConfigEntry fromNetwork(FriendlyByteBuf buf) {
             String key = buf.readUtf();
             List<Integer> value = LIST_CODEC.decode(buf);
             List<Integer> defaultValue = LIST_CODEC.decode(buf);

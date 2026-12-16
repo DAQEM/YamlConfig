@@ -5,8 +5,8 @@ import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.client.YamlConfigClient;
 import com.daqem.yamlconfig.client.gui.screen.ConfigsScreen;
+import com.daqem.yamlconfig.networking.YamlConfigNetworking;
 import com.daqem.yamlconfig.networking.c2s.ServerboundOpenConfigsScreenPacket;
-import com.daqem.yamlconfig.platform.Services;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -29,7 +29,7 @@ public class KeyPressEvent {
                 }
                 client.setScreen(new ConfigsScreen(clientConfigsMap));
 
-                Services.PLATFORM.sendToServer(new ServerboundOpenConfigsScreenPacket());
+                YamlConfigNetworking.sendToServer(new ServerboundOpenConfigsScreenPacket());
             }
         }
     }

@@ -9,7 +9,7 @@ import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.api.node.IValueNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 public class FloatConfigEntry extends BaseNumericConfigEntry<Float> implements IFloatConfigEntry {
 
@@ -50,17 +50,17 @@ public class FloatConfigEntry extends BaseNumericConfigEntry<Float> implements I
         }
 
         @Override
-        public void valueToNetwork(RegistryFriendlyByteBuf buf, IFloatConfigEntry configEntry, Float value) {
+        public void valueToNetwork(FriendlyByteBuf buf, IFloatConfigEntry configEntry, Float value) {
             buf.writeFloat(value);
         }
 
         @Override
-        public Float valueFromNetwork(RegistryFriendlyByteBuf buf) {
+        public Float valueFromNetwork(FriendlyByteBuf buf) {
             return buf.readFloat();
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, IFloatConfigEntry configEntry) {
+        public void toNetwork(FriendlyByteBuf buf, IFloatConfigEntry configEntry) {
             buf.writeUtf(configEntry.getKey());
             buf.writeFloat(configEntry.getDefaultValue());
             buf.writeFloat(configEntry.getMinValue());
@@ -70,7 +70,7 @@ public class FloatConfigEntry extends BaseNumericConfigEntry<Float> implements I
         }
 
         @Override
-        public IFloatConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
+        public IFloatConfigEntry fromNetwork(FriendlyByteBuf buf) {
             FloatConfigEntry configEntry = new FloatConfigEntry(
                     buf.readUtf(),
                     buf.readFloat(),

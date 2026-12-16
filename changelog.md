@@ -4,6 +4,30 @@ All notable changes to YAML Config are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.0-PR1] - 2026-12-16
+
+Backport of YAML Config 9.1.0-PR3 (Minecraft 1.21.1) to Minecraft 1.20.1 on Fabric and Forge.
+
+### Added
+- Added Knot `2.0.0-PR1` as a required dependency on both loaders. It registers and sends the packets (Fabric networking API / Forge `SimpleChannel`) and provides `StreamCodec`, `ByteBufCodecs` and `CustomPacketPayload`, which Minecraft 1.20.1 does not have.
+- Added a JUnit test that sends every built-in config entry type through the sync and config screen packets and through a file in every format.
+
+### Changed
+- Ported YAML Config and `testmod` from Minecraft 1.21.1 to Minecraft 1.20.1 and Java 17 (Fabric API `0.92.13+1.20.1`, Fabric Loader `0.20.1`, Fabric Loom `1.10.5`, Forge `47.4.29`, Parchment `2023.09.03`, UILib `2.0.0-PR1`, ModDevGradle (legacy Forge) `2.0.150`, Shadow `9.2.2`, Gradle `8.14.9`).
+- Replaced the NeoForge modules with Forge modules. The artifact is now `yamlconfig-forge`.
+- Config entry serializers and codecs take `FriendlyByteBuf` instead of `RegistryFriendlyByteBuf`, and Knot's `StreamCodec` instead of the Minecraft one.
+- The GitHub workflows run on Java 17 without the Gradle daemon and publish from `1.20.1` and `1.20.1-snapshot`.
+
+### Fixed
+- Fixed config entry types being unreadable from packets on Fabric, because Minecraft only gives a registry its values when it freezes and the config entry type registry never does.
+- Fixed the game crashing while an invalid ID is typed in a registry entry on the config screen.
+- Fixed synced server configs staying active on a Forge client after it leaves the server.
+- Fixed the published POM and Gradle module metadata listing the libraries that are already shaded into the jar.
+- Fixed the published jars missing the license of YAML Config, and line breaks inside a string in `fabric.mod.json`.
+
+### Removed
+- Removed the sending and registration methods from `IPlatformHelper`. Use Knot's networking instead.
+
 ## [9.1.0-PR3] - 2026-12-15
 
 ### Fixed

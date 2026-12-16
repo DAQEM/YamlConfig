@@ -1,5 +1,7 @@
 package com.daqem.yamlconfig.networking.c2s;
 
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.ConfigType;
 import com.daqem.yamlconfig.api.config.IConfig;
@@ -7,10 +9,7 @@ import com.daqem.yamlconfig.api.config.serializer.IConfigSerializer;
 import com.daqem.yamlconfig.event.ConfigEvent;
 import com.daqem.yamlconfig.networking.YamlConfigNetworking;
 import com.daqem.yamlconfig.networking.s2c.ClientboundSyncConfigPacket;
-import com.daqem.yamlconfig.platform.Services;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +20,7 @@ public class ServerboundSaveConfigPacket implements CustomPacketPayload {
     private final IConfig config;
 
     @SuppressWarnings("unchecked")
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundSaveConfigPacket> STREAM_CODEC = StreamCodec.of(
+    public static final StreamCodec<FriendlyByteBuf, ServerboundSaveConfigPacket> STREAM_CODEC = StreamCodec.of(
             (buf, packet) -> {
                 buf.writeEnum(packet.config.getType());
                 ((IConfigSerializer<IConfig>) packet.config.getType().getSerializer()).toNetwork(buf, packet.config);
@@ -52,7 +51,7 @@ public class ServerboundSaveConfigPacket implements CustomPacketPayload {
             if (existingConfig.getType() == ConfigType.COMMON) {
                 //Sync the config to the players on the server
                 Objects.requireNonNull(serverPlayer.level().getServer()).getPlayerList().getPlayers().forEach(player ->
-                        Services.PLATFORM.sendToPlayer(player, new ClientboundSyncConfigPacket(existingConfig)));
+                        YamlConfigNetworking.sendToPlayer(player, new ClientboundSyncConfigPacket(existingConfig)));
             }
         }
     }
