@@ -4,19 +4,22 @@ All notable changes to YAML Config are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [2.0.0-PR1] - 2026-12-16
+## [2.0.0] - 2026-12-18
 
-Backport of YAML Config 9.1.0-PR3 (Minecraft 1.21.1) to Minecraft 1.20.1 on Fabric and Forge.
+Backport of YAML Config 9.1.0 (Minecraft 1.21.1) to Minecraft 1.20.1 on Fabric and Forge.
 
 ### Added
-- Added Knot `2.0.0-PR1` as a required dependency on both loaders. It registers and sends the packets (Fabric networking API / Forge `SimpleChannel`) and provides `StreamCodec`, `ByteBufCodecs` and `CustomPacketPayload`, which Minecraft 1.20.1 does not have.
+- Added Knot `2.0.0` as a required dependency on both loaders. It registers and sends the packets (Fabric networking API / Forge `SimpleChannel`) and provides `StreamCodec`, `ByteBufCodecs` and `CustomPacketPayload`, which Minecraft 1.20.1 does not have.
 - Added a JUnit test that sends every built-in config entry type through the sync and config screen packets and through a file in every format.
 
 ### Changed
-- Ported YAML Config and `testmod` from Minecraft 1.21.1 to Minecraft 1.20.1 and Java 17 (Fabric API `0.92.13+1.20.1`, Fabric Loader `0.20.1`, Fabric Loom `1.10.5`, Forge `47.4.29`, Parchment `2023.09.03`, UILib `2.0.0-PR1`, ModDevGradle (legacy Forge) `2.0.150`, Shadow `9.2.2`, Gradle `8.14.9`).
+- Ported YAML Config and `testmod` from Minecraft 1.21.1 to Minecraft 1.20.1 and Java 17 (Fabric API `0.92.13+1.20.1`, Fabric Loader `0.20.1`, Fabric Loom `1.10.5`, Forge `47.4.29`, Parchment `2023.09.03`, UILib `2.0.0`, ModDevGradle (legacy Forge) `2.0.150`, Shadow `9.2.2`, Gradle `8.14.9`).
 - Replaced the NeoForge modules with Forge modules. The artifact is now `yamlconfig-forge`.
 - Config entry serializers and codecs take `FriendlyByteBuf` instead of `RegistryFriendlyByteBuf`, and Knot's `StreamCodec` instead of the Minecraft one.
 - The GitHub workflows run on Java 17 without the Gradle daemon and publish from `1.20.1` and `1.20.1-snapshot`.
+
+### Removed
+- Removed the sending and registration methods from `IPlatformHelper`. Use Knot's networking instead.
 
 ### Fixed
 - Fixed config entry types being unreadable from packets on Fabric, because Minecraft only gives a registry its values when it freezes and the config entry type registry never does.
@@ -25,27 +28,20 @@ Backport of YAML Config 9.1.0-PR3 (Minecraft 1.21.1) to Minecraft 1.20.1 on Fabr
 - Fixed the published POM and Gradle module metadata listing the libraries that are already shaded into the jar.
 - Fixed the published jars missing the license of YAML Config, and line breaks inside a string in `fabric.mod.json`.
 
-### Removed
-- Removed the sending and registration methods from `IPlatformHelper`. Use Knot's networking instead.
-
-## [9.1.0-PR3] - 2026-12-15
-
-### Fixed
-- Fixed `DateTimeConfigEntry.Serializer#fromNetwork` reading the minimum and maximum date-time twice from the buffer, which broke opening and saving a server config from the config screen when a date-time entry had a minimum or maximum. The network format is unchanged.
+## [9.1.0] - 2026-12-18
 
 ### Added
 - Added a JUnit test for the `DateTimeConfigEntry` network round trip.
 
-## [9.1.0-PR2] - 2026-12-15
-
 ### Changed
-- Backported YAML Config `23.1.0` and `testmod` from Minecraft 26.4 to Minecraft 1.21.1 on Java 21 (Fabric API `0.116.19+1.21.1`, Fabric Loader `0.20.1`, NeoForge `21.1.268`, NeoForm `1.21.1-20240808.144430`, Parchment `2024.11.17`, UILib `9.1.0-PR2`, ModDevGradle `2.0.150`, Gradle `9.9.4`).
+- Backported YAML Config `23.1.0` and `testmod` from Minecraft 26.4 to Minecraft 1.21.1 on Java 21 (Fabric API `0.116.19+1.21.1`, Fabric Loader `0.20.1`, NeoForge `21.1.268`, NeoForm `1.21.1-20240808.144430`, Parchment `2024.11.17`, UILib `9.1.0`, ModDevGradle `2.0.150`, Gradle `9.9.4`).
 - Switched the Fabric modules to `net.fabricmc.fabric-loom-remap` (`1.17.21`). The published Fabric jar is now the shaded jar remapped to intermediary.
 - Replaced `Identifier` with `ResourceLocation` and `GuiGraphicsExtractor` with `GuiGraphics` in all public signatures. YAML Config's own names (`defineIdentifier`, `IIdentifierConfigEntry`, `IdentifierConfigEntry`) are unchanged.
 - Changed `KeyPressEvent#onKeyPress` to take `(Minecraft, int key, int scanCode, int action)`, and `YamlConfigClient.YAML_CONFIG_CATEGORY` to a `String` translation key.
 - Changed `CrossButtonComponent` to extend `CustomButtonWidget`, and the reset and save buttons to override `renderWidget` instead of `extractContents`.
 
 ### Fixed
+- Fixed `DateTimeConfigEntry.Serializer#fromNetwork` reading the minimum and maximum date-time twice from the buffer, which broke opening and saving a server config from the config screen when a date-time entry had a minimum or maximum. The network format is unchanged.
 - Fixed the NeoForge `jar` and `shadowJar` tasks writing to the same file, which made the contents of the published jar depend on task order.
 
 ## [23.1.0] - 2026-12-13
