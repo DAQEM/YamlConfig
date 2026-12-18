@@ -21,6 +21,10 @@ publishMods {
 
             client = true
             server = true
+
+            rootProject.curse_forge_dependencies.split(",").each {
+                requires(it.trim())
+            }
         }
     }
 
@@ -31,6 +35,10 @@ publishMods {
             projectId = rootProject.modrinth_project_id
 
             minecraftVersionList(rootProject.supported_minecraft_versions)
+
+            rootProject.modrinth_dependencies.split(",").each {
+                requires(it.trim())
+            }
         }
     }
 }
