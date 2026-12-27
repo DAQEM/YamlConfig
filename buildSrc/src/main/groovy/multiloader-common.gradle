@@ -67,6 +67,7 @@ processResources {
             "minecraft_version"    : project.minecraft_version,
             "fabric_loader_version": project.fabric_loader_version,
             "neoforge_version"     : project.neoforge_version,
+            "knot_version"         : project.knot_version,
             "uilib_version"        : project.uilib_version
     ]
 
