@@ -28,6 +28,7 @@
   "depends": {
     "fabric-api": "*",
     "minecraft": ">=${minecraft_version}",
+    "knot": ">=${knot_version}",
     "uilib": ">=${uilib_version}"
   }
 }
