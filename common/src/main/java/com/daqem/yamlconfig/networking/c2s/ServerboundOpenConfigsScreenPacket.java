@@ -4,7 +4,7 @@ import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.networking.YamlConfigNetworking;
 import com.daqem.yamlconfig.networking.s2c.ClientboundOpenConfigsScreenPacket;
-import com.daqem.yamlconfig.platform.Services;
+import com.daqem.knot.Knot;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -41,7 +41,7 @@ public class ServerboundOpenConfigsScreenPacket implements CustomPacketPayload {
                     .collect(Collectors.groupingBy(IConfig::getModId)));
         }
 
-        Services.PLATFORM.sendToPlayer(
+        Knot.NETWORKING.sendToPlayerIfSupported(
                 serverPlayer,
                 new ClientboundOpenConfigsScreenPacket(configMap)
         );
