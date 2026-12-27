@@ -6,7 +6,7 @@ import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.client.YamlConfigClient;
 import com.daqem.yamlconfig.client.gui.screen.ConfigsScreen;
 import com.daqem.yamlconfig.networking.c2s.ServerboundOpenConfigsScreenPacket;
-import com.daqem.yamlconfig.platform.Services;
+import com.daqem.knot.Knot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -30,7 +30,7 @@ public class KeyPressEvent {
                 }
                 client.gui.setScreen(new ConfigsScreen(clientConfigsMap));
 
-                Services.PLATFORM.sendToServer(new ServerboundOpenConfigsScreenPacket());
+                Knot.NETWORKING.sendToServerIfSupported(new ServerboundOpenConfigsScreenPacket());
             }
         }
     }
