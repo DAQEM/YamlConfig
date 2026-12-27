@@ -36,7 +36,7 @@ import com.daqem.yamlconfig.impl.config.entry.numeric.DoubleConfigEntry;
 import com.daqem.yamlconfig.impl.config.entry.numeric.FloatConfigEntry;
 import com.daqem.yamlconfig.impl.config.entry.numeric.IntegerConfigEntry;
 import com.daqem.yamlconfig.impl.config.entry.numeric.LongConfigEntry;
-import com.daqem.yamlconfig.platform.Services;
+import com.daqem.knot.api.platform.Platform;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 
@@ -64,11 +64,11 @@ public class ConfigBuilder implements IConfigBuilder {
     }
 
     public ConfigBuilder(String modId, String name, ConfigExtension extension) {
-        this(modId, name, extension, ConfigType.COMMON, Services.PLATFORM.getConfigDirectory());
+        this(modId, name, extension, ConfigType.COMMON, Platform.INFO.getConfigFolder());
     }
 
     public ConfigBuilder(String modId, String name, ConfigType type) {
-        this(modId, name, ConfigExtension.YAML, type, Services.PLATFORM.getConfigDirectory());
+        this(modId, name, ConfigExtension.YAML, type, Platform.INFO.getConfigFolder());
     }
 
     public ConfigBuilder(String modId, String name, ConfigExtension extension, Path path) {
@@ -80,7 +80,7 @@ public class ConfigBuilder implements IConfigBuilder {
     }
 
     public ConfigBuilder(String modId, String name, ConfigExtension extension, ConfigType type) {
-        this(modId, name, extension, type, Services.PLATFORM.getConfigDirectory());
+        this(modId, name, extension, type, Platform.INFO.getConfigFolder());
     }
 
     public ConfigBuilder(String modId, String name, ConfigExtension extension, ConfigType type, Path path) {
