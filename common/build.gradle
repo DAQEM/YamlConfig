@@ -20,6 +20,7 @@ dependencies {
     compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
 
+    implementation "com.daqem.knot:knot-common:${project.knot_version}"
     implementation "com.daqem.uilib:uilib-common:${project.uilib_version}"
     implementation "org.snakeyaml:snakeyaml-engine:${project.yaml_version}"
     implementation "com.electronwill.night-config:toml:${project.toml_version}"
