@@ -46,9 +46,7 @@ public interface YamlConfigNetworking {
      * Does nothing if the server does not have YAML Config, so the client configs can still be edited there.
      */
     static void sendToServer(CustomPacketPayload packet) {
-        if (Knot.NETWORKING.canSendToServer(packet.type())) {
-            Knot.NETWORKING.sendToServer(packet);
-        }
+        Knot.NETWORKING.sendToServerIfSupported(packet);
     }
 
     /**
