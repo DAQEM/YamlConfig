@@ -29,6 +29,7 @@
     "fabric-api": "*",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}",
+    "knot": ">=${knot_version}",
     "uilib": ">=${uilib_version}"
   }
 }

@@ -17,7 +17,7 @@ import com.daqem.yamlconfig.client.gui.component.MarginComponent;
 import com.daqem.yamlconfig.client.gui.component.entry.BaseConfigEntryComponent;
 import com.daqem.yamlconfig.event.ConfigEvent;
 import com.daqem.yamlconfig.networking.c2s.ServerboundSaveConfigPacket;
-import com.daqem.yamlconfig.platform.Services;
+import com.daqem.knot.Knot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -60,7 +60,7 @@ public class ConfigScreen extends AbstractScreen {
                 this.config.save();
                 ConfigEvent.fireUpdate(this.config, Minecraft.getInstance().level);
             } else {
-                Services.PLATFORM.sendToServer(new ServerboundSaveConfigPacket(this.config));
+                Knot.NETWORKING.sendToServerIfSupported(new ServerboundSaveConfigPacket(this.config));
             }
 
             this.onClose();
