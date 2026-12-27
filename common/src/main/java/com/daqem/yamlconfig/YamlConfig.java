@@ -1,5 +1,8 @@
 package com.daqem.yamlconfig;
 
+import com.daqem.knot.Knot;
+import com.daqem.yamlconfig.networking.YamlConfigNetworking;
+import com.daqem.yamlconfig.event.PlayerJoinEvent;
 import com.daqem.yamlconfig.api.config.IConfigManager;
 import com.daqem.yamlconfig.impl.config.ConfigManager;
 import com.daqem.yamlconfig.registry.YamlConfigRegistry;
@@ -17,6 +20,8 @@ public class YamlConfig {
 
     public static void init() {
         YamlConfigRegistry.init();
+        YamlConfigNetworking.init();
+        Knot.Events.Player.PLAYER_JOIN.register(PlayerJoinEvent::onPlayerJoin);
     }
 
     public static ResourceLocation getId(String path) {

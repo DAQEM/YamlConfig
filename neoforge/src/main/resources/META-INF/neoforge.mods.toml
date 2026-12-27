@@ -31,6 +31,13 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
+modId = "knot"
+type = "required"
+versionRange = "[${knot_version},)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
 modId = "uilib"
 type = "required"
 versionRange = "[${uilib_version},)"

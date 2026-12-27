@@ -8,7 +8,7 @@ import com.daqem.yamlconfig.api.config.ConfigType;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.client.gui.screen.ConfigScreen;
 import com.daqem.yamlconfig.networking.c2s.ServerboundOpenConfigScreenPacket;
-import com.daqem.yamlconfig.platform.Services;
+import com.daqem.knot.Knot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -38,7 +38,7 @@ public class ConfigsCategoryComponent extends AbstractComponent {
                             ConfigType type = config.getType();
                             switch (type) {
                                 case CLIENT -> Minecraft.getInstance().setScreen(new ConfigScreen(Minecraft.getInstance().screen, YamlConfig.CONFIG_MANAGER.getConfig(config.getModId(), config.getName())));
-                                case COMMON, SERVER -> Services.PLATFORM.sendToServer(new ServerboundOpenConfigScreenPacket(config.getModId(), config.getName()));
+                                case COMMON, SERVER -> Knot.NETWORKING.sendToServerIfSupported(new ServerboundOpenConfigScreenPacket(config.getModId(), config.getName()));
                             }
                         }))
                 .toList();
