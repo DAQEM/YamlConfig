@@ -19,6 +19,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 
 import java.io.*;
+import com.daqem.yamlconfig.api.yaml.ConfigFiles;
+import com.daqem.yamlconfig.api.yaml.YamlDocument;
+import com.daqem.yamlconfig.api.config.entry.map.IMapConfigEntry;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -46,17 +50,23 @@ public abstract class BaseConfig implements IConfig {
     @Override
     public void load() {
         IConfigFormat format = extension.createFormat();
-        File file = new File(path.toFile(), name + extension.getExtension());
+        Path file = path.resolve(name + extension.getExtension());
 
-        if (!file.exists()) {
+        if (Files.notExists(file)) {
             YamlConfig.LOGGER.info("Config file not found, creating default: {}{}", name, extension.getExtension());
             save(); // Save defaults to create the file
             return;
         }
 
-        try (FileReader reader = new FileReader(file)) {
-            // 1. Read file into generic Node structure
-            IMapNode rootNode = format.read(reader);
+        try {
+            IMapNode rootNode;
+            if (extension == ConfigExtension.YAML) {
+                rootNode = YamlDocument.read(file).mapping();
+            } else {
+                try (Reader reader = Files.newBufferedReader(file)) {
+                    rootNode = format.read(reader);
+                }
+            }
 
             // 2. Populate Config Entries from the Node structure
             deserializeFromNode(rootNode, context);
@@ -93,27 +103,43 @@ public abstract class BaseConfig implements IConfig {
 
     @Override
     public void save() {
-        IConfigFormat format = extension.createFormat();
-        File file = new File(path.toFile(), name + extension.getExtension());
-
-        // Ensure directory exists
-        if (file.getParentFile() != null) {
-            if (!file.getParentFile().mkdirs() && !file.getParentFile().exists()) {
-                YamlConfig.LOGGER.error("Failed to create config directory: {}", file.getParentFile().getAbsolutePath());
-                return;
-            }
-        }
-
-        try (FileWriter writer = new FileWriter(file)) {
-            // 1. Convert Config Entries into generic Node structure
-            ConfigMapNode rootNode = new ConfigMapNode();
-            serializeToNode(rootNode, context);
-
-            // 2. Write Node structure to file
-            format.write(writer, rootNode);
-            YamlConfig.LOGGER.info("Saved config file: {}{}", name, extension.getExtension());
+        try {
+            saveChecked();
         } catch (Exception e) {
             YamlConfig.LOGGER.error("Failed to save config file: {}{}", name, extension.getExtension(), e);
+        }
+    }
+
+    /** As save(), but report failure to callers that need to roll back an edit. */
+    public void saveChecked() throws IOException {
+        Path file = path.resolve(name + extension.getExtension());
+        ConfigMapNode values = new ConfigMapNode();
+        serializeToNode(values, context);
+        if (extension == ConfigExtension.YAML && !Files.notExists(file)) {
+            // Re-read before writing. A broken file must survive ConfigBuilder's load/save cycle.
+            YamlDocument document = YamlDocument.read(file);
+            replaceMapEntries(document.mapping(), values, context);
+            document.merge(values);
+            document.save(file);
+        } else {
+            StringWriter writer = new StringWriter();
+            extension.createFormat().write(writer, values);
+            ConfigFiles.writeAtomic(file, writer.toString());
+        }
+        YamlConfig.LOGGER.info("Saved config file: {}", file);
+    }
+
+    // Keys inside a typed map belong to its value. Deleting one must not resurrect it as an unknown field.
+    private void replaceMapEntries(IMapNode old, IMapNode values, IStackConfigEntry stack) {
+        for (IConfigEntry<?> entry : stack.get().values()) {
+            String key = entry.getKey();
+            if (entry instanceof IStackConfigEntry child && old.get(key) instanceof IMapNode before
+                    && values.get(key) instanceof IMapNode after) {
+                replaceMapEntries(before, after, child);
+            } else if (entry instanceof IMapConfigEntry<?> && values.containsKey(key)) {
+                YamlDocument.replace(old, key, values.get(key));
+                values.remove(key);
+            }
         }
     }
 

@@ -1,114 +1,177 @@
 package com.daqem.yamlconfig.impl.format.yaml;
 
 import com.daqem.yamlconfig.api.node.*;
+import com.daqem.yamlconfig.api.yaml.SourceMark;
+import com.daqem.yamlconfig.api.yaml.YamlDocumentException;
 import com.daqem.yamlconfig.impl.node.*;
+import org.snakeyaml.engine.v2.comments.CommentLine;
+import org.snakeyaml.engine.v2.comments.CommentType;
 import org.snakeyaml.engine.v2.common.FlowStyle;
 import org.snakeyaml.engine.v2.common.ScalarStyle;
 import org.snakeyaml.engine.v2.nodes.*;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public class YamlNodeConverter {
-
     public static IMapNode toGeneric(Node root) {
-        if (root instanceof MappingNode mappingNode) {
-            return (IMapNode) convertNodeToGeneric(mappingNode);
-        }
-        return new ConfigMapNode();
+        return root instanceof MappingNode ? (IMapNode) read(root, "<yaml>") : new ConfigMapNode();
     }
 
-    private static IConfigNode convertNodeToGeneric(Node node) {
-        IConfigNode result;
-        if (node instanceof ScalarNode scalar) {
-            // Attempt to parse primitive types, fallback to string
-            result = new ConfigValueNode<>(parseScalar(scalar.getValue()));
-        } else if (node instanceof SequenceNode sequence) {
-            ConfigListNode listNode = new ConfigListNode();
-            for (Node child : sequence.getValue()) {
-                listNode.add(convertNodeToGeneric(child));
-            }
-            result = listNode;
-        } else if (node instanceof MappingNode mapping) {
-            ConfigMapNode mapNode = new ConfigMapNode();
-            for (NodeTuple tuple : mapping.getValue()) {
-                if (tuple.getKeyNode() instanceof ScalarNode keyNode) {
-                    mapNode.put(keyNode.getValue(), convertNodeToGeneric(tuple.getValueNode()));
-                }
-            }
-            result = mapNode;
-        } else {
-            result = new ConfigValueNode<>(null);
-        }
+    static IConfigNode read(Node root, String source) {
+        return root == null ? new ConfigMapNode() : read(root, null, source, "$");
+    }
 
-        // Extract Block Comments
-        if (node.getBlockComments() != null && !node.getBlockComments().isEmpty()) {
-            List<String> comments = new ArrayList<>();
-            for (org.snakeyaml.engine.v2.comments.CommentLine line : node.getBlockComments()) {
-                comments.add(line.getValue());
+    private static SourceMark mark(Node node, String source, String field) {
+        return node.getStartMark().map(m -> new SourceMark(source, m.getLine() + 1, m.getColumn() + 1, field))
+                .orElse(new SourceMark(source, 1, 1, field));
+    }
+
+    private static BaseConfigNode read(Node node, Node key, String source, String field) {
+        SourceMark mark = mark(node, source, field);
+        if (node.isRecursive()) throw new YamlDocumentException(mark, "Recursive alias");
+        BaseConfigNode result;
+        if (node instanceof ScalarNode scalar) {
+            try {
+                result = new ConfigValueNode<>(parseScalar(scalar));
+            } catch (NumberFormatException e) {
+                throw new YamlDocumentException(mark, "Invalid numeric scalar " + scalar.getValue());
             }
-            result.setComments(comments);
+        } else if (node instanceof SequenceNode sequence) {
+            ConfigListNode list = new ConfigListNode();
+            for (Node child : sequence.getValue()) {
+                list.add(read(child, null, source, field + "[" + list.size() + "]"));
+            }
+            result = list;
+        } else if (node instanceof MappingNode mapping) {
+            ConfigMapNode map = new ConfigMapNode();
+            for (NodeTuple tuple : mapping.getValue()) {
+                if (!(tuple.getKeyNode() instanceof ScalarNode name)) {
+                    throw new YamlDocumentException(mark(tuple.getKeyNode(), source, field), "Expected scalar key");
+                }
+                String child = field + "." + name.getValue();
+                if (map.containsKey(name.getValue())) {
+                    throw new YamlDocumentException(mark(name, source, child), "Duplicate key");
+                }
+                map.put(name.getValue(), read(tuple.getValueNode(), name, source, child));
+            }
+            result = map;
+        } else {
+            throw new YamlDocumentException(mark, "Unsupported node");
         }
+        result.setLayout(new YamlLayout(mark,
+                key == null ? List.of() : comments(key.getBlockComments()),
+                key == null ? List.of() : comments(key.getInLineComments()),
+                comments(node.getInLineComments()), comments(node.getEndComments()),
+                node instanceof CollectionNode<?> c ? c.getFlowStyle() : FlowStyle.BLOCK,
+                node instanceof ScalarNode s ? s.getScalarStyle() : ScalarStyle.PLAIN));
+        result.setComments(comments(node.getBlockComments()).stream().map(CommentLine::getValue).toList());
         return result;
     }
 
-    private static Object parseScalar(String value) {
-        if ("true".equalsIgnoreCase(value)) return true;
-        if ("false".equalsIgnoreCase(value)) return false;
-        try { return Integer.parseInt(value); } catch (NumberFormatException ignored) {}
-        try { return Double.parseDouble(value); } catch (NumberFormatException ignored) {}
+    // Drop parser marks here so comments do not retain the entire input buffer.
+    private static List<CommentLine> comments(List<CommentLine> lines) {
+        if (lines == null) return List.of();
+        return lines.stream().map(line -> comment(line.getValue(), line.getCommentType())).toList();
+    }
+
+    private static CommentLine comment(String value, CommentType type) {
+        return new CommentLine(Optional.empty(), Optional.empty(), value, type);
+    }
+
+    private static Object parseScalar(ScalarNode scalar) {
+        String value = scalar.getValue();
+        Tag tag = scalar.getTag();
+        if (Tag.NULL.equals(tag)) return null;
+        if (Tag.BOOL.equals(tag)) return Boolean.valueOf(value);
+        if (Tag.INT.equals(tag)) {
+            BigInteger n = value.startsWith("0x") ? new BigInteger(value.substring(2), 16)
+                    : value.startsWith("0o") ? new BigInteger(value.substring(2), 8) : new BigInteger(value);
+            if (n.bitLength() < 32) return n.intValue();
+            if (n.bitLength() < 64) return n.longValue();
+            return n;
+        }
+        if (Tag.FLOAT.equals(tag)) {
+            return switch (value.toLowerCase(java.util.Locale.ROOT)) {
+                case ".inf", "+.inf" -> Double.POSITIVE_INFINITY;
+                case "-.inf" -> Double.NEGATIVE_INFINITY;
+                case ".nan" -> Double.NaN;
+                default -> Double.valueOf(value);
+            };
+        }
         return value;
     }
 
     public static Node fromGeneric(IMapNode root) {
-        return convertGenericToNode(root);
+        return write(root);
     }
 
-    private static Node convertGenericToNode(IConfigNode node) {
+    private static YamlLayout layout(IConfigNode node) {
+        return node instanceof BaseConfigNode base ? base.layout() : null;
+    }
+
+    static Node write(IConfigNode node) {
+        YamlLayout layout = layout(node);
+        FlowStyle flow = layout == null ? FlowStyle.BLOCK : layout.flow();
         Node result;
-        if (node instanceof IValueNode<?> valueNode) {
-            Object val = valueNode.getValue();
-            String strVal = val == null ? "" : val.toString();
-            // Determine scalar style/tag based on type
-            Tag tag = Tag.STR;
-            if (val instanceof Integer) tag = Tag.INT;
-            else if (val instanceof Double || val instanceof Float) tag = Tag.FLOAT;
-            else if (val instanceof Boolean) tag = Tag.BOOL;
-
-            result = new ScalarNode(tag, strVal, ScalarStyle.PLAIN);
-
-        } else if (node instanceof IListNode listNode) {
+        if (node instanceof IValueNode<?> value) {
+            result = scalar(value.getValue(), layout);
+        } else if (node instanceof IListNode list) {
             List<Node> children = new ArrayList<>();
-            for (IConfigNode child : listNode.getValue()) {
-                children.add(convertGenericToNode(child));
-            }
-            result = new SequenceNode(Tag.SEQ, children, FlowStyle.BLOCK);
-
-        } else if (node instanceof IMapNode mapNode) {
+            list.getValue().forEach(child -> children.add(write(child)));
+            result = new SequenceNode(Tag.SEQ, children, flow);
+        } else if (node instanceof IMapNode map) {
             List<NodeTuple> tuples = new ArrayList<>();
-            for (var entry : mapNode.entrySet()) {
+            for (var entry : map.entrySet()) {
                 Node key = new ScalarNode(Tag.STR, entry.getKey(), ScalarStyle.PLAIN);
-                Node value = convertGenericToNode(entry.getValue());
-                tuples.add(new NodeTuple(key, value));
+                YamlLayout child = layout(entry.getValue());
+                if (child != null) {
+                    key.setBlockComments(child.beforeKey());
+                    key.setInLineComments(child.afterKey());
+                }
+                tuples.add(new NodeTuple(key, write(entry.getValue())));
             }
-            result = new MappingNode(Tag.MAP, tuples, FlowStyle.BLOCK);
+            result = new MappingNode(Tag.MAP, tuples, flow);
         } else {
             throw new IllegalArgumentException("Unknown node type: " + node.getClass());
         }
-
-        // Apply Comments
-        if (node.getComments() != null && !node.getComments().isEmpty()) {
-            List<org.snakeyaml.engine.v2.comments.CommentLine> commentLines = new ArrayList<>();
-            for (String comment : node.getComments()) {
-                commentLines.add(new org.snakeyaml.engine.v2.comments.CommentLine(
-                        Optional.empty(), Optional.empty(), comment,
-                        org.snakeyaml.engine.v2.comments.CommentType.BLOCK
-                ));
-            }
-            result.setBlockComments(commentLines);
+        if (layout != null) {
+            result.setInLineComments(layout.inline());
+            result.setEndComments(layout.end());
         }
-
+        result.setBlockComments(node.getComments().stream()
+                .map(s -> comment(s, "\n".equals(s) ? CommentType.BLANK_LINE : CommentType.BLOCK)).toList());
         return result;
+    }
+
+    private static ScalarNode scalar(Object value, YamlLayout layout) {
+        String text = String.valueOf(value);
+        ScalarStyle style = ScalarStyle.PLAIN;
+        Tag tag = switch (value) {
+            case null -> Tag.NULL;
+            case Boolean b -> Tag.BOOL;
+            case Byte b -> Tag.INT;
+            case Short s -> Tag.INT;
+            case Integer i -> Tag.INT;
+            case Long l -> Tag.INT;
+            case BigInteger n -> Tag.INT;
+            case Number n -> Tag.FLOAT;
+            default -> Tag.STR;
+        };
+        if (tag == Tag.STR) {
+            if (text.contains("\n")) style = ScalarStyle.LITERAL;
+            else if (layout != null && (layout.style() == ScalarStyle.DOUBLE_QUOTED
+                    || layout.style() == ScalarStyle.SINGLE_QUOTED)) style = layout.style();
+        } else if (tag == Tag.FLOAT) {
+            text = switch (text) {
+                case "NaN" -> ".nan";
+                case "Infinity" -> ".inf";
+                case "-Infinity" -> "-.inf";
+                default -> text;
+            };
+        }
+        return new ScalarNode(tag, text, style);
     }
 }

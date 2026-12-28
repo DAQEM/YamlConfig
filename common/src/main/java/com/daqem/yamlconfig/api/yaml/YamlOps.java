@@ -77,7 +77,7 @@ public enum YamlOps implements DynamicOps<IConfigNode> {
         if (prefix instanceof IListNode list) result.getValue().addAll(list.getValue());
         else if (prefix.getValue() != null) return expected(prefix, "list");
         result.getValue().addAll(values);
-        result.setComments(prefix.getComments());
+        result.inheritPresentation(prefix);
         return DataResult.success(result);
     }
 
@@ -95,7 +95,7 @@ public enum YamlOps implements DynamicOps<IConfigNode> {
         ConfigMapNode result = new ConfigMapNode();
         if (prefix instanceof IMapNode map) result.getValue().putAll(map.getValue());
         else if (prefix.getValue() != null) return expected(prefix, "mapping");
-        result.setComments(prefix.getComments());
+        result.inheritPresentation(prefix);
         var iterator = entries.iterator();
         while (iterator.hasNext()) {
             var entry = iterator.next();
@@ -146,7 +146,7 @@ public enum YamlOps implements DynamicOps<IConfigNode> {
     public IConfigNode remove(IConfigNode input, String key) {
         if (!(input instanceof IMapNode map)) return input;
         ConfigMapNode copy = new ConfigMapNode();
-        copy.setComments(map.getComments());
+        copy.inheritPresentation(map);
         copy.getValue().putAll(map.getValue());
         copy.remove(key);
         return copy;
