@@ -1,42 +1,54 @@
 package com.daqem.yamlconfig.networking.c2s;
 
+import com.daqem.knot.Knot;
 import com.daqem.yamlconfig.YamlConfig;
+import com.daqem.yamlconfig.api.config.ConfigExtension;
 import com.daqem.yamlconfig.api.config.ConfigType;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.api.config.serializer.IConfigSerializer;
 import com.daqem.yamlconfig.event.ConfigEvent;
+import com.daqem.yamlconfig.impl.config.entry.StackConfigEntry;
 import com.daqem.yamlconfig.networking.YamlConfigNetworking;
 import com.daqem.yamlconfig.networking.s2c.ClientboundSyncConfigPacket;
-import com.daqem.knot.Knot;
+import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Objects;
+import java.io.IOException;
 
 public class ServerboundSaveConfigPacket implements CustomPacketPayload {
-
     private final IConfig config;
+    private final byte[] payload;
 
     @SuppressWarnings("unchecked")
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundSaveConfigPacket> STREAM_CODEC = StreamCodec.of(
             (buf, packet) -> {
+                if (packet.payload != null) {
+                    buf.writeBytes(packet.payload);
+                    return;
+                }
                 buf.writeEnum(packet.config.getType());
                 ((IConfigSerializer<IConfig>) packet.config.getType().getSerializer()).toNetwork(buf, packet.config);
             },
             buf -> {
-                ConfigType type = buf.readEnum(ConfigType.class);
-                IConfig config = type.getSerializer().fromNetwork(buf);
-                return new ServerboundSaveConfigPacket(config);
+                // Keep the existing wire format. Decode the bounded custom payload only after authorization.
+                byte[] bytes = new byte[buf.readableBytes()];
+                buf.readBytes(bytes);
+                return new ServerboundSaveConfigPacket(bytes);
             }
     );
 
     public ServerboundSaveConfigPacket(IConfig config) {
         this.config = config;
+        this.payload = null;
+    }
+
+    private ServerboundSaveConfigPacket(byte[] payload) {
+        this.config = null;
+        this.payload = payload;
     }
 
     @Override
@@ -44,18 +56,40 @@ public class ServerboundSaveConfigPacket implements CustomPacketPayload {
         return YamlConfigNetworking.SERVERBOUND_SAVE_CONFIG_PACKET;
     }
 
-    public void handleServerSide(ServerPlayer serverPlayer) {
-        if (serverPlayer.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(2)))) {
-            IConfig existingConfig = YamlConfig.CONFIG_MANAGER.getConfig(config.getModId(), config.getName());
-            existingConfig.updateEntries(config.getEntries());
-            existingConfig.save();
-            ConfigEvent.fireUpdate(this.config, serverPlayer.level());
-
-            if (existingConfig.getType() == ConfigType.COMMON) {
-                //Sync the config to the players on the server
-                Objects.requireNonNull(serverPlayer.level().getServer()).getPlayerList().getPlayers().forEach(player ->
-                        Knot.NETWORKING.sendToPlayerIfSupported(player, new ClientboundSyncConfigPacket(existingConfig)));
+    public void handleServerSide(ServerPlayer player) {
+        if (!ConfigPermissions.EDIT.allowed(player)) return;
+        IConfig target;
+        try {
+            if (payload == null) {
+                target = YamlConfig.CONFIG_MANAGER.getConfig(config.getModId(), config.getName());
+                if (!matches(target, config.getType(), config.getExtension())) return;
+                ServerConfigEdit.save(target, config.getContext());
+            } else {
+                var buf = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(payload), player.registryAccess());
+                try {
+                    ConfigType type = buf.readEnum(ConfigType.class);
+                    target = YamlConfig.CONFIG_MANAGER.getConfig(buf.readUtf(), buf.readUtf());
+                    if (!matches(target, type, buf.readEnum(ConfigExtension.class))) return;
+                    buf.readUtf(); // Ignore the client's filesystem path.
+                    var submitted = StackConfigEntry.Serializer.readSubmitted(buf, target.getContext());
+                    if (buf.isReadable()) return;
+                    ServerConfigEdit.save(target, submitted);
+                } finally {
+                    buf.release();
+                }
             }
+        } catch (RuntimeException | IOException e) {
+            YamlConfig.LOGGER.warn("Rejected config save by {}: {}", player.getUUID(), e.getMessage());
+            return;
         }
+        ConfigEvent.fireUpdate(target, player.level());
+        if (target.getType() == ConfigType.COMMON) {
+            player.level().getServer().getPlayerList().getPlayers().forEach(recipient ->
+                    Knot.NETWORKING.sendToPlayerIfSupported(recipient, new ClientboundSyncConfigPacket(target)));
+        }
+    }
+
+    static boolean matches(IConfig target, ConfigType type, ConfigExtension extension) {
+        return ConfigPermissions.accessible(target) && target.getType() == type && target.getExtension() == extension;
     }
 }

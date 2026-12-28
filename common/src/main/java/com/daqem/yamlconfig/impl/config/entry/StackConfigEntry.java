@@ -7,7 +7,6 @@ import com.daqem.yamlconfig.api.config.entry.type.IConfigEntryType;
 import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.registry.YamlConfigRegistry;
-import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import java.util.*;
@@ -71,34 +70,51 @@ public class StackConfigEntry extends BaseConfigEntry<LinkedHashMap<String, ICon
             configEntry.getComments().toNetwork(buf);
         }
 
-        @SuppressWarnings("DuplicatedCode")
+        // A server save carries the legacy full entry format. Resolve its types and enum classes
+        // from the registered tree and leave validation to the server's own entries.
+        static final ScopedValue<IConfigEntry<?>> SUBMITTED = ScopedValue.newInstance();
+
+        public static IStackConfigEntry readSubmitted(RegistryFriendlyByteBuf buf, IStackConfigEntry schema) {
+            return ScopedValue.where(SUBMITTED, schema).call(() -> new Serializer().fromNetwork(buf));
+        }
+
         @Override
         public IStackConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
             String key = buf.readUtf();
-            int defaultValueSize = buf.readInt();
-            LinkedHashMap<String, IConfigEntry<?>> defaultValue = new LinkedHashMap<>();
-            for (int i = 0; i < defaultValueSize; i++) {
-                String entryKey = buf.readUtf();
-                Optional<Holder.Reference<IConfigEntryType<?, ?>>> reference = YamlConfigRegistry.CONFIG_ENTRY.get(buf.readIdentifier());
-                IConfigEntryType<?, ?> type = reference.map(Holder.Reference::value).orElse(null);
-                IConfigEntry<?> entry = Objects.requireNonNull(type).getSerializer().fromNetwork(buf);
-                defaultValue.put(entryKey, entry);
-            }
-
-            int size = buf.readInt();
-            LinkedHashMap<String, IConfigEntry<?>> value = new LinkedHashMap<>();
-            for (int i = 0; i < size; i++) {
-                String entryKey = buf.readUtf();
-                Optional<Holder.Reference<IConfigEntryType<?, ?>>> reference = YamlConfigRegistry.CONFIG_ENTRY.get(buf.readIdentifier());
-                IConfigEntryType<?, ?> type = reference.map(Holder.Reference::value).orElse(null);
-                IConfigEntry<?> entry = Objects.requireNonNull(type).getSerializer().fromNetwork(buf);
-                value.put(entryKey, entry);
-            }
-
-            StackConfigEntry configEntry = new StackConfigEntry(key, defaultValue);
-            configEntry.set(value);
+            IStackConfigEntry schema = (IStackConfigEntry) SUBMITTED.orElse(null);
+            var defaults = readEntries(buf, schema == null ? null : schema.getDefaultValue());
+            var values = readEntries(buf, schema == null ? null : schema.get());
+            StackConfigEntry configEntry = new StackConfigEntry(key, defaults);
+            configEntry.set(values);
             configEntry.getComments().fromNetwork(buf);
             return configEntry;
+        }
+
+        private LinkedHashMap<String, IConfigEntry<?>> readEntries(RegistryFriendlyByteBuf buf,
+                                                                   Map<String, IConfigEntry<?>> schema) {
+            int size = buf.readInt();
+            if (size < 0 || (schema != null && size != schema.size())) {
+                throw new IllegalArgumentException("Invalid entry count");
+            }
+            var entries = new LinkedHashMap<String, IConfigEntry<?>>();
+            for (int i = 0; i < size; i++) {
+                String key = buf.readUtf();
+                var id = buf.readIdentifier();
+                IConfigEntry<?> decoded;
+                if (schema == null) {
+                    var type = YamlConfigRegistry.CONFIG_ENTRY.get(id).orElseThrow().value();
+                    decoded = type.getSerializer().fromNetwork(buf);
+                } else {
+                    var expected = schema.get(key);
+                    if (expected == null || !expected.getType().getId().equals(id)) {
+                        throw new IllegalArgumentException("Unexpected entry " + key);
+                    }
+                    decoded = ScopedValue.where(SUBMITTED, expected)
+                            .call(() -> expected.getType().getSerializer().fromNetwork(buf));
+                }
+                if (entries.put(key, decoded) != null) throw new IllegalArgumentException("Duplicate entry " + key);
+            }
+            return entries;
         }
     }
 }

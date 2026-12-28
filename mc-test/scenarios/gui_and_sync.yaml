@@ -89,6 +89,52 @@ cases:
           expr: "contains(saved_cli.content, '#Default value: true\n    false')"
           message: "Client YAML config file must persist boolean_val = false after Save Changes"
 
+  - name: permission_revoked_while_editing
+    steps:
+      - client.alice.screen.close: {}
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.input.key: { key: "key.keyboard.f12", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: scr }
+          expr: "scr.open == true && contains(scr.class_name, 'ConfigsScreen') && contains(str(scr.widgets), 'Test Server (YAML)')"
+      - client.alice.screen.click_widget: { text: "Test Server (YAML)" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: cfg_scr }
+          expr: "cfg_scr.open == true && contains(cfg_scr.class_name, 'ConfigScreen') && contains(str(cfg_scr.widgets), 'Save Changes')"
+      - client.alice.screen.click_widget: { text: "True" }
+      - wait_until:
+          timeout_ticks: 40
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: toggled_scr }
+          expr: "contains(str(toggled_scr.widgets), 'False')"
+      - server.run_command: { command: "deop alice" }
+      - client.alice.screen.click_widget: { text: "Save Changes" }
+      - server.wait_ticks: { ticks: 10 }
+      - fs.read: { path: "config/test-server-yaml.yaml", scope: server, save_as: unchanged }
+      - assert:
+          expr: "contains(unchanged.content, '#Default value: true\n    true')"
+          message: "An open editor must not allow saving after losing permission"
+      - client.alice.screen.close: {}
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.input.key: { key: "key.keyboard.f12", action: "tap" }
+      - client.alice.wait_ticks: { ticks: 15 }
+      - client.alice.screen.inspect: { save_as: denied }
+      - assert:
+          expr: "contains(str(denied.widgets), 'Test Client (YAML)') && !contains(str(denied.widgets), 'Test Server (YAML)') && !contains(str(denied.widgets), 'Test Common (YAML)')"
+          message: "Without permission only client configs should appear"
+      - client.alice.screen.close: {}
+      - server.run_command: { command: "op alice" }
+
   - name: edit_server_yaml_config_and_persist_across_restart
     steps:
       - client.alice.screen.close: {}

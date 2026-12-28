@@ -109,7 +109,10 @@ public class EnumConfigEntry<E extends Enum<E>> extends BaseConfigEntry<E> imple
             String defaultEnumValue = buf.readUtf();
             try {
                 //noinspection unchecked
-                Class<E> enumClass = (Class<E>) Class.forName(enumClassName);
+                Class<E> enumClass = StackConfigEntry.Serializer.SUBMITTED.isBound()
+                        ? (Class<E>) ((IEnumConfigEntry<?>) StackConfigEntry.Serializer.SUBMITTED.get()).getEnumClass()
+                        : (Class<E>) Class.forName(enumClassName);
+                if (!enumClass.getName().equals(enumClassName)) throw new IllegalArgumentException("Unexpected enum");
                 EnumConfigEntry<E> configEntry = new EnumConfigEntry<>(key, Enum.valueOf(enumClass, defaultEnumValue), enumClass);
                 configEntry.set(Enum.valueOf(enumClass, enumValue));
                 configEntry.getComments().fromNetwork(buf);

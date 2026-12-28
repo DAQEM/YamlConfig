@@ -117,8 +117,10 @@ public class DateTimeConfigEntry extends BaseConfigEntry<LocalDateTime> implemen
             String key = buf.readUtf();
             LocalDateTime value = LocalDateTime.ofEpochSecond(buf.readLong(), 0, ZoneOffset.UTC);
             LocalDateTime defaultValue = LocalDateTime.ofEpochSecond(buf.readLong(), 0, ZoneOffset.UTC);
-            LocalDateTime minDateTime = buf.readLong() != Long.MIN_VALUE ? LocalDateTime.ofEpochSecond(buf.readLong(), 0, ZoneOffset.UTC) : null;
-            LocalDateTime maxDateTime = buf.readLong() != Long.MAX_VALUE ? LocalDateTime.ofEpochSecond(buf.readLong(), 0, ZoneOffset.UTC) : null;
+            long min = buf.readLong();
+            long max = buf.readLong();
+            LocalDateTime minDateTime = min != Long.MIN_VALUE ? LocalDateTime.ofEpochSecond(min, 0, ZoneOffset.UTC) : null;
+            LocalDateTime maxDateTime = max != Long.MAX_VALUE ? LocalDateTime.ofEpochSecond(max, 0, ZoneOffset.UTC) : null;
             DateTimeConfigEntry configEntry = new DateTimeConfigEntry(key, defaultValue, minDateTime, maxDateTime);
             configEntry.set(value);
             configEntry.getComments().fromNetwork(buf);

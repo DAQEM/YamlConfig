@@ -44,3 +44,12 @@ after edits to refresh positions. Registered YAML configs reread existing
 files on save to retain comments and unregistered fields. Keys inside typed
 map entries are owned by the entry. All formats use `ConfigFiles.writeAtomic`
 and require a filesystem supporting same-directory atomic replacement.
+
+## Server permissions
+
+Knot checks `yamlconfig.config.view` for listing and opening server and common
+configs, and `yamlconfig.config.edit` on every save. Both fall back to operator
+level 2. Grant both to editors. The server uses its registered config path,
+entry types, registry and constraints. A rejected edit cannot trigger the
+update event or a sync. Custom entry serializers must treat network input as
+untrusted and implement their constraints in `IConfigEntry.validate`.

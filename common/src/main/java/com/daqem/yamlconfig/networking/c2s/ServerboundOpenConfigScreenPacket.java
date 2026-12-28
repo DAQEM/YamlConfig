@@ -9,8 +9,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 import org.jetbrains.annotations.NotNull;
 
 public class ServerboundOpenConfigScreenPacket implements CustomPacketPayload {
@@ -25,7 +23,7 @@ public class ServerboundOpenConfigScreenPacket implements CustomPacketPayload {
                 buf.writeUtf(packet.modId);
                 buf.writeUtf(packet.configName);
             },
-            buf -> new ServerboundOpenConfigScreenPacket(YamlConfig.CONFIG_MANAGER.getConfig(buf.readUtf(), buf.readUtf()))
+            buf -> new ServerboundOpenConfigScreenPacket(buf.readUtf(), buf.readUtf())
     );
 
     public ServerboundOpenConfigScreenPacket(String modId, String configName) {
@@ -47,10 +45,12 @@ public class ServerboundOpenConfigScreenPacket implements CustomPacketPayload {
 
     public void handleServerSide(ServerPlayer serverPlayer) {
 
-        if (serverPlayer.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(2)))) {
+        if (!ConfigPermissions.VIEW.allowed(serverPlayer)) return;
+        IConfig target = YamlConfig.CONFIG_MANAGER.getConfig(modId, configName);
+        if (ConfigPermissions.accessible(target)) {
             Knot.NETWORKING.sendToPlayerIfSupported(
                     serverPlayer,
-                    new ClientboundOpenConfigScreenPacket(this.config)
+                    new ClientboundOpenConfigScreenPacket(target)
             );
         }
     }

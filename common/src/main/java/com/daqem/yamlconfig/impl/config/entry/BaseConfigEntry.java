@@ -41,7 +41,8 @@ public abstract class BaseConfigEntry<T> implements IConfigEntry<T> {
     @Override
     public void set(T value) {
         try {
-            validate(value);
+            // Never run patterns or fallback defaults supplied by a client during packet decoding.
+            if (!StackConfigEntry.Serializer.SUBMITTED.isBound()) validate(value);
             this.value = value;
         } catch (ConfigEntryValidationException e) {
             YamlConfig.LOGGER.error("Failed to parse config entry: " + e.getKey());
