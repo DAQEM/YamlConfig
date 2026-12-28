@@ -1,11 +1,18 @@
 package com.daqem.yamlconfig.api.node;
 
 import java.util.List;
+import java.util.Optional;
+import com.daqem.yamlconfig.api.yaml.SourceMark;
 
 /**
  * Represents a node in the configuration tree.
  */
 public interface IConfigNode {
+    /** Original location for parsed YAML nodes, if available. */
+    default Optional<SourceMark> sourceMark() {
+        return Optional.empty();
+    }
+
     /**
      * Gets the comments associated with this node.
      *

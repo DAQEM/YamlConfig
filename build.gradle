@@ -8,3 +8,17 @@ plugins {
 
     id 'com.gradleup.shadow' version '9.4.1' apply false
 }
+configure([project(':common'), project(':fabric'), project(':neoforge')]) {
+    pluginManager.withPlugin('java') {
+        sourceSets.test.java.srcDir(rootProject.file('common/src/test/java'))
+        sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+        sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+        dependencies {
+            testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+            testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+        }
+        test {
+            useJUnitPlatform()
+        }
+    }
+}
