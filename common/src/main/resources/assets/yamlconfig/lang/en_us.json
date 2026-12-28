@@ -5,6 +5,8 @@
   "yamlconfig.screen.config.save": "Save Changes",
   "yamlconfig.screen.config.cancel": "Cancel",
   "yamlconfig.gui.add_entry": "Add Entry",
+  "yamlconfig.gui.pick": "Pick",
+  "yamlconfig.gui.choose_registry_value": "Choose a registry value",
   "yamlconfig.gui.tooltip.reset_value": "Reset Value",
   "yamlconfig.gui.validation_error.min_length": "This field must be at least %s characters",
   "yamlconfig.gui.validation_error.max_length": "This field must be at most %s characters",

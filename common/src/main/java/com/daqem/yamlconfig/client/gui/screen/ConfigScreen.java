@@ -30,6 +30,8 @@ public class ConfigScreen extends AbstractScreen {
 
     private final Screen previousScreen;
     private final IConfig config;
+    private ConfigCategoryComponent fields;
+    private ScrollContainerWidget scroll;
 
     public ConfigScreen(Screen previousScreen, IConfig config) {
         super(Component.empty().append(config.getModName()).append(Component.literal(" - ")).append(config.getDisplayName()));
@@ -50,9 +52,10 @@ public class ConfigScreen extends AbstractScreen {
 
         ButtonWidget cancelButton = new ButtonWidget(width / 2 - 152, height - 27, 150, 20, YamlConfig.translatable("screen.config.cancel"), button -> this.onClose());
 
-        ConfigCategoryComponent configCategoryComponent = new ConfigEntryComponentBuilder(this.config).build();
+        // Minecraft reinitializes this screen when returning from the registry picker.
+        if (fields == null) fields = new ConfigEntryComponentBuilder(config).build();
 
-        List<IConfigEntryComponent<?>> configEntryComponents = configCategoryComponent.getAllConfigEntryComponents();
+        List<IConfigEntryComponent<?>> configEntryComponents = fields.getAllConfigEntryComponents();
 
         ButtonWidget saveChangesButton = new ButtonWidget(width / 2 + 2, height - 27, 150, 20, YamlConfig.translatable("screen.config.save"), button -> {
             configEntryComponents.forEach(IConfigEntryComponent::applyValue);
@@ -77,9 +80,11 @@ public class ConfigScreen extends AbstractScreen {
         ScrollContainerWidget scrollContainerWidget = new ScrollContainerWidget(330, this.height - 34 - 32);
 
         scrollContainerWidget.addComponent(new MarginComponent(BaseConfigEntryComponent.TOTAL_WIDTH, 10));
-        scrollContainerWidget.addComponent(configCategoryComponent);
+        scrollContainerWidget.addComponent(fields);
         scrollContainerWidget.addComponent(new MarginComponent(BaseConfigEntryComponent.TOTAL_WIDTH, 10));
 
+        if (scroll != null) scrollContainerWidget.setScrollAmount(scroll.scrollAmount());
+        scroll = scrollContainerWidget;
         scrollContainerComponent.addWidget(scrollContainerWidget);
 
         this.addComponent(headerBackground);
