@@ -53,3 +53,20 @@ level 2. Grant both to editors. The server uses its registered config path,
 entry types, registry and constraints. A rejected edit cannot trigger the
 update event or a sync. Custom entry serializers must treat network input as
 untrusted and implement their constraints in `IConfigEntry.validate`.
+
+## Watching one file
+
+```java
+ConfigWatcher watcher = ConfigFiles.watch(path, Duration.ofMillis(250),
+        changed -> server.execute(() -> reloadQuest(changed)));
+// When the editor closes or the server stops
+watcher.close();
+```
+
+The parent directory must exist. The callback receives the normalized absolute
+path for creation, modification, deletion or replacement after a quiet period.
+It runs on a virtual thread. Dispatch game state changes to the game thread.
+Writes through this library are suppressed while the bytes match the latest
+local write. A subsequent external change is still delivered. Close the handle
+to cancel pending callbacks and release the watch service. Exceptions thrown
+by the callback are logged and later edits can still trigger a reload.
