@@ -13,6 +13,9 @@ import com.daqem.yamlconfig.impl.config.ClientConfig;
 import com.daqem.yamlconfig.impl.config.ServerConfig;
 import com.daqem.yamlconfig.impl.config.entry.StackConfigEntry;
 import com.daqem.yamlconfig.impl.config.entry.numeric.IntegerConfigEntry;
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,6 +70,22 @@ class ServerConfigEditTest {
             });
         }
         return new StackConfigEntry("parent", fields);
+    }
+
+    @Test void stackWireFormatWorksInBothDirections() {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        try {
+            var serializer = new StackConfigEntry.Serializer();
+            var empty = new StackConfigEntry("root", new LinkedHashMap<>());
+            serializer.toNetwork(buf, empty);
+            assertEquals("root", serializer.fromNetwork(buf).getKey());
+            serializer.toNetwork(buf, entries(4, 99, 100));
+            var decoded = StackConfigEntry.Serializer.readSubmitted(buf, entries(1, 2, 5));
+            assertEquals(99, decoded.get().get("second").get());
+            assertFalse(buf.isReadable());
+        } finally {
+            buf.release();
+        }
     }
 
     @Test void rejectsClientAndUnknownTargets() {

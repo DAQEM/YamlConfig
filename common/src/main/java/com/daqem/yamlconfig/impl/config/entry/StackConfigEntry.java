@@ -81,7 +81,7 @@ public class StackConfigEntry extends BaseConfigEntry<LinkedHashMap<String, ICon
         @Override
         public IStackConfigEntry fromNetwork(RegistryFriendlyByteBuf buf) {
             String key = buf.readUtf();
-            IStackConfigEntry schema = (IStackConfigEntry) SUBMITTED.orElse(null);
+            IStackConfigEntry schema = SUBMITTED.isBound() ? (IStackConfigEntry) SUBMITTED.get() : null;
             var defaults = readEntries(buf, schema == null ? null : schema.getDefaultValue());
             var values = readEntries(buf, schema == null ? null : schema.get());
             StackConfigEntry configEntry = new StackConfigEntry(key, defaults);
