@@ -4,7 +4,7 @@ All notable changes to YAML Config are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [23.3.0] - 2026-12-29
 
 ### Added
 - Added `YamlOps` for Minecraft codecs, including registry lookup and field-specific validation errors.
