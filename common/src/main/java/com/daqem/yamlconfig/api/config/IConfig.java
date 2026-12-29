@@ -17,6 +17,7 @@ import net.minecraft.network.codec.StreamCodec;
  * Represents a configuration file.
  */
 public interface IConfig {
+    // Declare no default methods: they make BaseConfig initialize this interface before BaseConfig.STREAM_CODEC exists.
 
     StreamCodec<RegistryFriendlyByteBuf, IConfig> CONFIG_CODEC =
             BaseConfig.STREAM_CODEC.map(c -> c, c -> (BaseConfig) c);
@@ -32,6 +33,22 @@ public interface IConfig {
      * Saves the configuration to the file system.
      */
     void save();
+
+    /**
+     * Re-reads the configuration file if it exists. Keys missing from the file keep their current value. A file that cannot be parsed leaves the values unchanged.
+     * Registered, watched configs call this automatically after their file is edited on disk.
+     *
+     * @return true if the file was read and applied
+     */
+    boolean reload();
+
+    /**
+     * Whether external edits to this config's file are reloaded automatically. Enabled by default;
+     * disable with {@link IConfigBuilder#setWatched(boolean)}.
+     *
+     * @return true if the file is watched
+     */
+    boolean isWatched();
 
     /**
      * Gets the mod ID associated with this configuration.

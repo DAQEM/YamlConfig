@@ -52,6 +52,7 @@ public class ConfigBuilder implements IConfigBuilder {
     private final ConfigType type;
     private final Path path;
     private boolean isBuilt = false;
+    private boolean watched = true;
 
     private final Deque<IStackConfigEntry> contextStack = new ArrayDeque<>(Collections.singletonList(new StackConfigEntry("parent", new LinkedHashMap<>())));
 
@@ -117,6 +118,13 @@ public class ConfigBuilder implements IConfigBuilder {
     }
 
     @Override
+    public IConfigBuilder setWatched(boolean watched) {
+        if (isBuilt) throw new IllegalStateException("Config has already been built");
+        this.watched = watched;
+        return this;
+    }
+
+    @Override
     public IConfig build() {
         if (isBuilt) {
             throw new IllegalStateException("Config has already been built");
@@ -128,6 +136,7 @@ public class ConfigBuilder implements IConfigBuilder {
             case SERVER -> new ServerConfig(this.modId, this.name, this.extension, this.path, contextStack.peek());
         };
 
+        if (config instanceof BaseConfig base) base.setWatched(watched);
         config.load();
         config.save();
 

@@ -24,6 +24,7 @@ dependencies {
     testCommonJava project(path: ':testmod-common', configuration: 'commonJava')
     testCommonResources project(path: ':testmod-common', configuration: 'commonResources')
 
+    implementation "com.daqem.knot:knot-fabric:${project.knot_version}"
     implementation "com.daqem.uilib:uilib-fabric:${project.uilib_version}"
     implementation "org.snakeyaml:snakeyaml-engine:${project.yaml_version}"
     implementation "com.electronwill.night-config:toml:${project.toml_version}"

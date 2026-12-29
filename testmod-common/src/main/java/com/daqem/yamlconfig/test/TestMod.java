@@ -21,6 +21,7 @@ public class TestMod {
     public static void init() {
         registerConfigEntryTypes();
         CommonTestConfig.init();
+        ReloadProbe.register();
     }
 
     private static void registerConfigEntryTypes() {

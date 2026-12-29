@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation "com.daqem.knot:knot-neoforge:${project.knot_version}"
     implementation "com.daqem.uilib:uilib-neoforge:${project.uilib_version}"
     implementation "org.snakeyaml:snakeyaml-engine:${project.yaml_version}"
     implementation "com.electronwill.night-config:toml:${project.toml_version}"

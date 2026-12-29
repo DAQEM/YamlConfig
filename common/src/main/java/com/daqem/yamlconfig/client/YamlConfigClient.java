@@ -13,6 +13,7 @@ import com.daqem.yamlconfig.client.gui.component.entry.map.numeric.*;
 import com.daqem.yamlconfig.client.gui.component.entry.minecraft.*;
 import com.daqem.yamlconfig.client.gui.component.entry.numeric.*;
 import com.daqem.yamlconfig.client.gui.registry.ConfigEntryComponentRegistry;
+import com.daqem.yamlconfig.impl.config.ConfigReloader;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -29,6 +30,8 @@ public class YamlConfigClient {
             KeyPressEvent.onKeyPress(client, new KeyEvent(keyCode, scanCode, modifiers, action == InputConstants.REPEAT), action);
             return EventResult.PASS;
         });
+        Knot.Events.Client.Tick.CLIENT_POST.register(client ->
+                ConfigReloader.pollClient(client.getSingleplayerServer() != null));
         registerComponents();
     }
 

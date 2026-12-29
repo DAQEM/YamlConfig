@@ -1,0 +1,104 @@
+name: yamlconfig_reload_and_enums
+topology:
+  server: true
+  clients: [alice]
+
+setup:
+  - server.audit_mixins: {}
+  - client.alice.audit_mixins: {}
+  - client.alice.connect: {}
+  - server.run_command: { command: "op alice" }
+  - client.alice.window.resize: { width: 1280, height: 720 }
+  - server.wait_ticks: { ticks: 10 }
+
+cases:
+  - name: server_config_reloads_after_external_edit
+    steps:
+      - server.run_command: { command: "yamlconfig_test value test-server-yaml primitives.integer_val", save_as: before }
+      - assert:
+          expr: "before.output[0] contains 'value=10'"
+          message: "The server YAML config must start with its default integer"
+      - server.run_command: { command: "yamlconfig_test reloads", save_as: reloads_before }
+      # Keys missing from the edited file keep their current values.
+      - fs.write: { path: "config/test-server-yaml.yaml", scope: server, content: "# Edited outside the game\nprimitives:\n  integer_val: 42\n" }
+      - wait_until:
+          timeout_ticks: 200
+          interval_ticks: 5
+          actor: server
+          call:
+            server.run_command: { command: "yamlconfig_test value test-server-yaml primitives.integer_val", save_as: after }
+          expr: "after.output[0] contains 'value=42'"
+      - server.run_command: { command: "yamlconfig_test value test-server-yaml primitives.long_val", save_as: untouched }
+      - server.run_command: { command: "yamlconfig_test reloads", save_as: reloads_after }
+      - assert:
+          expr: "untouched.output[0] contains 'value=1000000' && reloads_after.result == reloads_before.result + 1"
+          message: "An external edit must reload once and keep keys that are missing from the file"
+      # A broken file keeps the current values.
+      - fs.write: { path: "config/test-server-yaml.yaml", scope: server, content: "primitives: [\n" }
+      - server.wait_ticks: { ticks: 80 }
+      - server.run_command: { command: "yamlconfig_test value test-server-yaml primitives.integer_val", save_as: broken }
+      - server.run_command: { command: "yamlconfig_test reloads", save_as: reloads_broken }
+      - assert:
+          expr: "broken.output[0] contains 'value=42' && reloads_broken.result == reloads_after.result"
+          message: "A file that fails to parse must not change values or fire a reload"
+      - fs.write: { path: "config/test-server-yaml.yaml", scope: server, content: "primitives:\n  integer_val: 10\n" }
+      - wait_until:
+          timeout_ticks: 200
+          interval_ticks: 5
+          actor: server
+          call:
+            server.run_command: { command: "yamlconfig_test value test-server-yaml primitives.integer_val", save_as: restored }
+          expr: "restored.output[0] contains 'value=10'"
+
+  - name: client_config_reloads_and_enum_names_are_readable
+    steps:
+      - client.alice.screen.close: {}
+      - fs.write: { path: "config/test-client-yaml.yaml", scope: client.alice, content: "primitives:\n  boolean_val: false\nspecial:\n  anchor_enum: TOP_LEFT\n" }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.input.key: { key: "key.keyboard.f12", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: scr }
+          expr: "scr.open == true && contains(str(scr.widgets), 'Test Client (YAML)') && contains(str(scr.widgets), 'Test Server (YAML)')"
+      - client.alice.wait_ticks: { ticks: 4 }
+      - client.alice.screen.click_widget: { text: "Test Client (YAML)" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: cfg }
+          expr: "cfg.open == true && contains(cfg.class_name, 'ConfigScreen') && contains(str(cfg.widgets), 'Save Changes')"
+      - assert:
+          expr: "contains(str(cfg.widgets), 'False') && !contains(str(cfg.widgets), 'True')"
+          message: "The client config screen must show the boolean reloaded from the edited file"
+      - assert:
+          expr: "contains(str(cfg.widgets), 'Hard') && contains(str(cfg.widgets), 'Top Left') && !contains(str(cfg.widgets), 'TOP_LEFT') && !contains(str(cfg.widgets), 'HARD')"
+          message: "Enum values must show readable names instead of constant names"
+      - client.alice.screen.close: {}
+      - fs.write: { path: "config/test-client-yaml.yaml", scope: client.alice, content: "primitives:\n  boolean_val: true\nspecial:\n  anchor_enum: BOTTOM_RIGHT\n" }
+      - client.alice.wait_ticks: { ticks: 60 }
+      - client.alice.input.key: { key: "key.keyboard.f12", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: scr2 }
+          expr: "scr2.open == true && contains(str(scr2.widgets), 'Test Client (YAML)') && contains(str(scr2.widgets), 'Test Server (YAML)')"
+      - client.alice.wait_ticks: { ticks: 4 }
+      - client.alice.screen.click_widget: { text: "Test Client (YAML)" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: cfg2 }
+          expr: "cfg2.open == true && contains(cfg2.class_name, 'ConfigScreen') && contains(str(cfg2.widgets), 'Save Changes')"
+      - assert:
+          expr: "contains(str(cfg2.widgets), 'True') && contains(str(cfg2.widgets), 'Lower Right Corner')"
+          message: "A second edit must reload again and a translated enum value must use its translation"
+      - client.alice.screen.close: {}

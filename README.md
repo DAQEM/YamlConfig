@@ -79,6 +79,32 @@ that provides the picker, run the opt-in suite using
 It selects an item by identifier and checks that saving also preserves a
 pending edit to another field.
 
+## Reloading edited config files
+
+Registered configs reload when their file is edited outside the game. YAML
+Config checks each file about once a second and reads it after it has stayed
+unchanged for half a second. Its own saves never count as edits. Server and
+common configs reload on the server thread, and a changed common config is
+synced to connected players. Client configs reload on the client thread. On a
+client without a local server, common configs that a server did not sync also
+reload there.
+
+A file that fails to parse keeps every current value until it is edited again.
+Keys missing from the file keep their current value, and a deleted file is not
+recreated until the next start. Listen for reloads, or opt out per config:
+
+```java
+ConfigEvent.registerReload(config -> {
+    if (config == MyConfig.CONFIG) MyConfig.apply();
+});
+IConfigBuilder builder = new ConfigBuilder("example", "example-client", ConfigType.CLIENT)
+        .setWatched(false); // Define entries, then build().
+```
+
+Server-side reloads also call the `ConfigEvent.register` listeners with the
+overworld, as a save from the config screen does. `IConfig#reload()` rereads a
+file on demand.
+
 ## Enum names in the editor
 
 The config screen shows a translation for each enum constant if one exists,

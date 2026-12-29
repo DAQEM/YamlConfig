@@ -7,7 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Registered configs reload when their file is edited outside the game, on the server thread for server and common configs and on the client thread for client configs. Changed common configs are synced to players. Opt out with `IConfigBuilder#setWatched(false)`, listen with `ConfigEvent.registerReload`, or call `IConfig#reload()`.
 - Enum choices in the config screen show a translation per constant (`yamlconfig.<mod>.<config>.<path>.<constant>`), an `IConfigEnum` display name, or a readable fallback such as `Top Left` instead of `TOP_LEFT`.
+
+### Changed
+- Server-side config reloads also notify `ConfigEvent.register` listeners with the overworld.
 
 ## [23.3.0] - 2026-12-29
 

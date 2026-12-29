@@ -70,6 +70,16 @@ public interface IConfigBuilder {
     boolean isBuilt();
 
     /**
+     * Sets whether the built config reloads automatically when its file changes on disk. Defaults to true.
+     * Reloads run on the owning thread: the server for server and common configs, the client for client configs.
+     * Listen with {@link com.daqem.yamlconfig.event.ConfigEvent#registerReload}.
+     *
+     * @param watched false to only read the file at build time and on explicit {@link IConfig#reload()}
+     * @return this builder
+     */
+    IConfigBuilder setWatched(boolean watched);
+
+    /**
      * Builds the configuration.
      *
      * @return The built {@link IConfig}.

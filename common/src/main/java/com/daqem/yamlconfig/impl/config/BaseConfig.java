@@ -38,6 +38,8 @@ public abstract class BaseConfig implements IConfig {
     private final Path path;
     private final IStackConfigEntry context;
     private boolean isSynced = false;
+    private boolean watched = true;
+    private ConfigFileTracker fileTracker;
 
     public BaseConfig(String modId, String name, ConfigExtension extension, ConfigType type, Path path, IStackConfigEntry context) {
         this.modId = modId;
@@ -50,7 +52,7 @@ public abstract class BaseConfig implements IConfig {
 
     @Override
     public void load() {
-        Path file = path.resolve(name + extension.getExtension());
+        Path file = file();
 
         if (Files.notExists(file)) {
             YamlConfig.LOGGER.info("Config file not found, creating default: {}{}", name, extension.getExtension());
@@ -59,22 +61,66 @@ public abstract class BaseConfig implements IConfig {
         }
 
         try {
-            IMapNode rootNode;
-            if (extension == ConfigExtension.YAML) {
-                rootNode = YamlDocument.read(file).mapping();
-            } else {
-                try (Reader reader = Files.newBufferedReader(file)) {
-                    rootNode = extension.createFormat().read(reader);
-                }
-            }
-
-            deserializeFromNode(rootNode, context);
+            deserializeFromNode(readRoot(file), context);
 
             setSynced(false);
             YamlConfig.LOGGER.info("Loaded config file: {}{}", name, extension.getExtension());
         } catch (Exception e) {
             YamlConfig.LOGGER.error("Failed to load config file: {}{}", name, extension.getExtension(), e);
+        } finally {
+            fileTracker().remember();
         }
+    }
+
+    /**
+     * Re-read an existing file into the live values. A file that fails to parse leaves every value unchanged.
+     * Keys missing from the file keep their current value. Unlike {@link #load()}, a missing file is not recreated.
+     *
+     * @return true if the file was read and applied
+     */
+    @Override
+    public boolean reload() {
+        Path file = file();
+        if (!Files.isRegularFile(file)) return false;
+        try {
+            IMapNode root = readRoot(file);
+            deserializeFromNode(root, context);
+            YamlConfig.LOGGER.info("Reloaded changed config file: {}", file);
+            return true;
+        } catch (Exception e) {
+            YamlConfig.LOGGER.warn("Kept current values because the changed config file could not be read: {}", file, e);
+            return false;
+        } finally {
+            fileTracker().remember();
+        }
+    }
+
+    private IMapNode readRoot(Path file) throws Exception {
+        if (extension == ConfigExtension.YAML) {
+            return YamlDocument.read(file).mapping();
+        }
+        try (Reader reader = Files.newBufferedReader(file)) {
+            return extension.createFormat().read(reader);
+        }
+    }
+
+    private Path file() {
+        return path.resolve(name + extension.getExtension());
+    }
+
+    /** Tracks the content this config last read or wrote, to detect external edits. */
+    public synchronized ConfigFileTracker fileTracker() {
+        if (fileTracker == null) fileTracker = new ConfigFileTracker(file());
+        return fileTracker;
+    }
+
+    @Override
+    public boolean isWatched() {
+        return watched;
+    }
+
+    public void setWatched(boolean watched) {
+        this.watched = watched;
     }
 
     private void deserializeFromNode(IMapNode parent, IStackConfigEntry stack) {
@@ -111,7 +157,7 @@ public abstract class BaseConfig implements IConfig {
 
     /** As save(), but report failure to callers that need to roll back an edit. */
     public void saveChecked() throws IOException {
-        Path file = path.resolve(name + extension.getExtension());
+        Path file = file();
         ConfigMapNode values = new ConfigMapNode();
         serializeToNode(values, context);
         if (extension == ConfigExtension.YAML && !Files.notExists(file)) {
@@ -125,6 +171,7 @@ public abstract class BaseConfig implements IConfig {
             extension.createFormat().write(writer, values);
             ConfigFiles.writeAtomic(file, writer.toString());
         }
+        fileTracker().remember();
         YamlConfig.LOGGER.info("Saved config file: {}", file);
     }
 
