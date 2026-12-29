@@ -120,7 +120,18 @@ public class YamlNodeConverter {
             result = scalar(value.getValue(), layout);
         } else if (node instanceof IListNode list) {
             List<Node> children = new ArrayList<>();
-            list.getValue().forEach(child -> children.add(write(child)));
+            for (IConfigNode child : list.getValue()) {
+                Node item = write(child);
+                // Block collections in a sequence have no key to carry a header comment.
+                if (item instanceof CollectionNode<?> collection && collection.getFlowStyle() == FlowStyle.BLOCK
+                        && item.getInLineComments() != null && !item.getInLineComments().isEmpty()) {
+                    var lines = new ArrayList<>(item.getBlockComments());
+                    item.getInLineComments().forEach(line -> lines.add(comment(line.getValue(), CommentType.BLOCK)));
+                    item.setBlockComments(lines);
+                    item.setInLineComments(List.of());
+                }
+                children.add(item);
+            }
             result = new SequenceNode(Tag.SEQ, children, flow);
         } else if (node instanceof IMapNode map) {
             List<NodeTuple> tuples = new ArrayList<>();
@@ -132,9 +143,10 @@ public class YamlNodeConverter {
                     key.setInLineComments(child.afterKey());
                 }
                 Node value = write(entry.getValue());
-                // The emitter writes a literal scalar's header comments from the key.
-                if (value instanceof ScalarNode scalar && scalar.getScalarStyle() == ScalarStyle.LITERAL
-                        && child != null && !child.inline().isEmpty() && child.afterKey().isEmpty()) {
+                // The emitter takes header comments for block values from their key.
+                boolean blockValue = value instanceof ScalarNode scalar && scalar.getScalarStyle() == ScalarStyle.LITERAL
+                        || value instanceof CollectionNode<?> collection && collection.getFlowStyle() == FlowStyle.BLOCK;
+                if (blockValue && child != null && !child.inline().isEmpty() && child.afterKey().isEmpty()) {
                     key.setInLineComments(child.inline());
                     value.setInLineComments(List.of());
                 }

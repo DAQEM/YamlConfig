@@ -16,8 +16,6 @@ import org.snakeyaml.engine.v2.nodes.MappingNode;
 import org.snakeyaml.engine.v2.nodes.Node;
 import org.snakeyaml.engine.v2.nodes.NodeTuple;
 import org.snakeyaml.engine.v2.nodes.ScalarNode;
-import org.snakeyaml.engine.v2.parser.ParserImpl;
-import org.snakeyaml.engine.v2.scanner.StreamReader;
 import org.snakeyaml.engine.v2.schema.CoreSchema;
 
 import java.io.Reader;
@@ -40,8 +38,9 @@ public class YamlFormat implements IConfigFormat {
     public IConfigNode readNode(Reader reader, String source) {
         FieldComposer composer = null;
         try {
-            composer = new FieldComposer(loadSettings, reader);
-            return YamlNodeConverter.read(composer.getSingleNode().orElse(null), source);
+            var parser = new PresentationParser(loadSettings, reader);
+            composer = new FieldComposer(loadSettings, parser);
+            return YamlNodeConverter.read(parser.restoreAliases(composer.getSingleNode().orElse(null)), source);
         } catch (YamlEngineException e) {
             String field = composer == null ? "$" : composer.field;
             SourceMark mark = new SourceMark(source, 1, 1, field);
@@ -57,8 +56,8 @@ public class YamlFormat implements IConfigFormat {
     private static final class FieldComposer extends Composer {
         private String field = "$";
 
-        FieldComposer(LoadSettings settings, Reader reader) {
-            super(settings, new ParserImpl(settings, new StreamReader(settings, reader)));
+        FieldComposer(LoadSettings settings, PresentationParser parser) {
+            super(settings, parser);
         }
 
         @Override

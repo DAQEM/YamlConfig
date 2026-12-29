@@ -90,6 +90,42 @@ class YamlDocumentTest {
         assertEquals(doc.render(), YamlDocument.parse(doc.render()).render());
     }
 
+    @Test void aliasOccurrencesKeepTheirOwnCommentsAndSourcePositions() {
+        var doc = YamlDocument.parse("quest.yaml", """
+                id: &id "001" # original
+                copy: *id # alias
+                goal: &goal
+                  count: 4
+                first: *goal # first
+                items:
+                  # before
+                  - *id # list value
+                  - *goal # second
+                """);
+        assertEquals(new SourceMark("quest.yaml", 2, 7, "$.copy"),
+                doc.mapping().get("copy").sourceMark().orElseThrow());
+        doc.merge(YamlDocument.parse("first: {count: 9}").root());
+        String output = doc.render();
+        for (String part : List.of("# original", "# alias", "# first", "# before", "# list value", "# second")) {
+            assertTrue(output.contains(part), output);
+            assertEquals(output.indexOf(part), output.lastIndexOf(part), output);
+        }
+        var copy = YamlDocument.parse(output);
+        assertEquals(output, copy.render());
+        assertEquals("001", copy.mapping().get("copy").getValue());
+        assertEquals(4, ((IMapNode) copy.mapping().get("goal")).get("count").getValue());
+        assertEquals(9, ((IMapNode) copy.mapping().get("first")).get("count").getValue());
+        assertThrows(YamlDocumentException.class, () -> YamlDocument.parse("items: &items [*items]"));
+    }
+
+    @Test void scalarToCollectionEditRetainsHeaderComment() {
+        var doc = YamlDocument.parse("goals: null # target\nother: true\n");
+        doc.update(Codec.INT.listOf().fieldOf("goals").codec(), List.of(1, 2)).getOrThrow();
+        String output = doc.render();
+        assertTrue(output.startsWith("goals: # target\n"), output);
+        assertEquals(output, YamlDocument.parse(output).render());
+    }
+
     @Test void scalarAndSequenceRoots() {
         var strings = List.of("true", "001", "0", "null", "", "foo\nbar\n");
         var codec = Codec.STRING.listOf();
