@@ -16,9 +16,16 @@ DataResult<Quest> result = Quest.CODEC.parse(ops, encoded);
 For plain data use `YamlOps.INSTANCE`. Use `node.sourceMark()` for the
 original file name, one-based line and column, and field path when available.
 
+Type mismatches on parsed nodes include the field location. For custom
+validation, wrap the field codec before calling `fieldOf`. For example,
+`YamlOps.located(Codec.intRange(1, 10)).fieldOf("count")` reports the
+location of `$.goals[0].count` when the first goal exceeds the limit.
+`YamlDocument.decode` supplies the root location if the codec gives no
+more specific location.
+
 ## Editing a document
 
-`YamlDocument` in the same package accepts any YAML root. For clipboard text use
+`YamlDocument` in the same package supports mapping, sequence and scalar roots. For clipboard text use
 `YamlDocument.parse(sourceName, text)` and `render()`. For files use UTF-8.
 
 ```java
@@ -35,7 +42,12 @@ list elements by position, honoring the new list length. Omitted keys survive.
 Explicitly remove fields reset to omitted defaults. For a complete field
 replacement use `YamlDocument.replace(doc.mapping(), "goals", encodedGoals)`.
 The existing node interfaces remain mutable. Direct `put` of a fresh node
-discards the replaced node's presentation. Formatting can change on output.
+discards the replaced node's presentation. Reordering a list also moves
+the association with its unknown fields and comments unless you move whole
+nodes. The writer preserves quoted strings such as `"001"` and `"true"` and
+uses literal blocks for multiline text where YAML allows. Indentation and
+other formatting can change. Keys must be scalar and are treated as strings.
+Aliases expand to values and recursive aliases are rejected.
 
 Syntax and duplicate-key failures throw `YamlDocumentException` with a
 `mark()`. Codec failures return a `DataResult`. Failed encodings leave the
@@ -53,6 +65,13 @@ level 2. Grant both to editors. The server uses its registered config path,
 entry types, registry and constraints. A rejected edit cannot trigger the
 update event or a sync. Custom entry serializers must treat network input as
 untrusted and implement their constraints in `IConfigEntry.validate`.
+
+## Registry fields in the editor
+
+When UILib provides `SearchPicker.registry`, use **Pick** to search the
+registry and copy an identifier into the field. Pending changes stay in
+the editor until you save. With UILib 23.1.1 you can still enter identifiers
+directly. The picker is loaded only on the client.
 
 ## Watching one file
 

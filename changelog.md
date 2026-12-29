@@ -4,6 +4,23 @@ All notable changes to YAML Config are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Added `YamlOps` for Minecraft codecs, including registry lookup and field-specific validation errors.
+- Added `YamlDocument` for editing YAML with source marks, ordered keys, unknown fields and comments, including inline comments.
+- Added closeable, debounced file watchers that suppress the library's own writes.
+- Added a searchable registry picker when the installed UILib provides it.
+
+### Changed
+- Config saves use atomic file replacement. Registered YAML configs preserve unregistered fields on save.
+- Server config actions use Knot permissions `yamlconfig.config.view` and `yamlconfig.config.edit` with the existing level 2 operator fallback.
+- The server checks authorization again on save and validates submitted values against the registered config before applying changes.
+
+### Fixed
+- Preserved the string type of quoted numbers and booleans and improved multiline YAML output.
+- Rejected malformed registry identifiers in the editor and invalid server edits without applying partial changes.
+
 ## [23.1.0] - 2026-12-13
 
 ### Changed
