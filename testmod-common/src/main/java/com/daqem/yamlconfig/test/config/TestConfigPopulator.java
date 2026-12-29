@@ -96,6 +96,7 @@ public class TestConfigPopulator {
 
         builder.defineDateTime("local_date_time", LocalDateTime.now());
         builder.define(new TestConfigEntry("custom_entry", "Custom Serializer Value"));
+        builder.defineEnum("anchor_enum", TestAnchor.TOP_LEFT, TestAnchor.class);
 
         builder.pop(); // End Special
     }

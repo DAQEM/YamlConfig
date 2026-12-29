@@ -4,6 +4,11 @@ All notable changes to YAML Config are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Enum choices in the config screen show a translation per constant (`yamlconfig.<mod>.<config>.<path>.<constant>`), an `IConfigEnum` display name, or a readable fallback such as `Top Left` instead of `TOP_LEFT`.
+
 ## [23.3.0] - 2026-12-29
 
 ### Added

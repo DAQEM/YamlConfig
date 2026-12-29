@@ -79,6 +79,14 @@ that provides the picker, run the opt-in suite using
 It selects an item by identifier and checks that saving also preserves a
 pending edit to another field.
 
+## Enum names in the editor
+
+The config screen shows a translation for each enum constant if one exists,
+`yamlconfig.<mod>.<config>.<path>.<constant>` with the constant in lower case,
+for example `yamlconfig.example.example-client.hud.anchor.top_left`. Otherwise an
+enum implementing `IConfigEnum` supplies `getDisplayName()`, and any other
+constant is shown in a readable form such as `Top Left` for `TOP_LEFT`.
+
 ## Watching one file
 
 ```java

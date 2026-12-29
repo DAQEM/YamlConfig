@@ -1,9 +1,11 @@
 package com.daqem.yamlconfig.client.gui.component.entry;
 
 import com.daqem.uilib.gui.widget.CycleButtonWidget;
+import com.daqem.yamlconfig.api.config.entry.IConfigEnum;
 import com.daqem.yamlconfig.api.config.entry.IEnumConfigEntry;
 import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 
 import java.util.Arrays;
@@ -30,7 +32,7 @@ public class EnumConfigEntryComponent<E extends Enum<E>> extends BaseConfigEntry
                 value,
                 () -> value,
                 AbstractCycleButton.ValueListSupplier.create(values),
-                e -> Component.literal(e.name()),
+                e -> displayName(key, e),
                 CycleButton::createDefaultNarrationMessage,
                 (cycleButton, o) -> {
                 },
@@ -40,6 +42,14 @@ public class EnumConfigEntryComponent<E extends Enum<E>> extends BaseConfigEntry
         );
         this.cycleButtonComponent.setValue(configEntry.get());
         this.addWidget(this.cycleButtonComponent);
+    }
+
+    /** Entry-specific translation, then {@link IConfigEnum#getDisplayName()}, then a readable form of the constant name. */
+    public static Component displayName(String entryTranslationKey, Enum<?> value) {
+        String translationKey = IConfigEnum.translationKey(entryTranslationKey, value);
+        if (Language.getInstance().has(translationKey)) return Component.translatable(translationKey);
+        if (value instanceof IConfigEnum display) return display.getDisplayName();
+        return Component.literal(IConfigEnum.readableName(value.name()));
     }
 
     @Override
