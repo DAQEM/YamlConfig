@@ -72,6 +72,24 @@ class YamlDocumentTest {
         assertEquals(original, YamlDocument.read(file).render());
     }
 
+    @Test void syntaxAndSemanticErrorsIncludeFieldContext() {
+        var syntax = assertThrows(YamlDocumentException.class,
+                () -> YamlDocument.parse("quest.yaml", "goal:\n  count: [1,}"));
+        assertEquals("$.goal.count", syntax.mark().field());
+        assertEquals(2, syntax.mark().line());
+        var doc = YamlDocument.parse("quest.yaml", "goals:\n  - count: 99");
+        var codec = YamlOps.located(Codec.intRange(1, 10)).fieldOf("count").codec().listOf().fieldOf("goals").codec();
+        String message = doc.decode(codec).error().orElseThrow().message();
+        assertTrue(message.contains("quest.yaml:2:") && message.contains("$.goals[0].count"), message);
+    }
+
+    @Test void multilineEditKeepsInlineCommentOnHeader() {
+        var doc = YamlDocument.parse("text: old # important\nother: yes\n");
+        doc.update(Codec.STRING.fieldOf("text").codec(), "first\nsecond").getOrThrow();
+        assertTrue(doc.render().startsWith("text: |- # important\n"), doc.render());
+        assertEquals(doc.render(), YamlDocument.parse(doc.render()).render());
+    }
+
     @Test void scalarAndSequenceRoots() {
         var strings = List.of("true", "001", "0", "null", "", "foo\nbar\n");
         var codec = Codec.STRING.listOf();

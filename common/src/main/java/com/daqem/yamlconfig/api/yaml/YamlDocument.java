@@ -49,9 +49,11 @@ public final class YamlDocument {
     }
 
     public <T> DataResult<T> decode(Codec<T> codec, DynamicOps<IConfigNode> ops) {
-        return codec.parse(ops, root).mapError(message -> root.sourceMark()
-                .filter(mark -> !message.contains(mark.source() + ":"))
-                .map(mark -> mark + ": " + message).orElse(message));
+        return YamlOps.located(codec).parse(ops, root);
+    }
+
+    public <T> DataResult<YamlDocument> update(Codec<T> codec, T value) {
+        return update(codec, YamlOps.INSTANCE, value);
     }
 
     /** Merge only a successful encoding. Use mapping().remove(key) to delete omitted optional fields. */

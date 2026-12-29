@@ -6,11 +6,13 @@ import com.daqem.yamlconfig.api.config.ConfigType;
 import com.daqem.yamlconfig.api.config.IConfig;
 import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.IStackConfigEntry;
+import com.daqem.yamlconfig.api.config.entry.map.IMapConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.type.IConfigEntryType;
 import com.daqem.yamlconfig.api.config.serializer.IConfigSerializer;
-import com.daqem.yamlconfig.api.format.IConfigFormat;
 import com.daqem.yamlconfig.api.node.IConfigNode;
 import com.daqem.yamlconfig.api.node.IMapNode;
+import com.daqem.yamlconfig.api.yaml.ConfigFiles;
+import com.daqem.yamlconfig.api.yaml.YamlDocument;
 import com.daqem.yamlconfig.impl.config.entry.type.ConfigEntryTypes;
 import com.daqem.yamlconfig.impl.node.ConfigMapNode;
 import com.mojang.datafixers.util.Function5;
@@ -18,10 +20,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 
-import java.io.*;
-import com.daqem.yamlconfig.api.yaml.ConfigFiles;
-import com.daqem.yamlconfig.api.yaml.YamlDocument;
-import com.daqem.yamlconfig.api.config.entry.map.IMapConfigEntry;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -49,7 +50,6 @@ public abstract class BaseConfig implements IConfig {
 
     @Override
     public void load() {
-        IConfigFormat format = extension.createFormat();
         Path file = path.resolve(name + extension.getExtension());
 
         if (Files.notExists(file)) {
@@ -64,11 +64,10 @@ public abstract class BaseConfig implements IConfig {
                 rootNode = YamlDocument.read(file).mapping();
             } else {
                 try (Reader reader = Files.newBufferedReader(file)) {
-                    rootNode = format.read(reader);
+                    rootNode = extension.createFormat().read(reader);
                 }
             }
 
-            // 2. Populate Config Entries from the Node structure
             deserializeFromNode(rootNode, context);
 
             setSynced(false);

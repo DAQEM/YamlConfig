@@ -131,7 +131,14 @@ public class YamlNodeConverter {
                     key.setBlockComments(child.beforeKey());
                     key.setInLineComments(child.afterKey());
                 }
-                tuples.add(new NodeTuple(key, write(entry.getValue())));
+                Node value = write(entry.getValue());
+                // The emitter writes a literal scalar's header comments from the key.
+                if (value instanceof ScalarNode scalar && scalar.getScalarStyle() == ScalarStyle.LITERAL
+                        && child != null && !child.inline().isEmpty() && child.afterKey().isEmpty()) {
+                    key.setInLineComments(child.inline());
+                    value.setInLineComments(List.of());
+                }
+                tuples.add(new NodeTuple(key, value));
             }
             result = new MappingNode(Tag.MAP, tuples, flow);
         } else {

@@ -1,12 +1,12 @@
 package com.daqem.yamlconfig.impl.node;
 
 import com.daqem.yamlconfig.api.node.IConfigNode;
-
 import com.daqem.yamlconfig.api.yaml.SourceMark;
 import com.daqem.yamlconfig.impl.format.yaml.YamlLayout;
-import java.util.Optional;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public abstract class BaseConfigNode implements IConfigNode {
 

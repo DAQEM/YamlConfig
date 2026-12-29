@@ -7,6 +7,7 @@ import com.daqem.yamlconfig.impl.node.ConfigListNode;
 import com.daqem.yamlconfig.impl.node.ConfigMapNode;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapLike;
@@ -22,6 +23,24 @@ public enum YamlOps implements DynamicOps<IConfigNode> {
 
     public static RegistryOps<IConfigNode> withRegistries(HolderGetter.Provider registries) {
         return RegistryOps.create(INSTANCE, registries);
+    }
+
+    /** Attach a field's location to codec-specific errors such as range or custom validation failures. */
+    public static <A> Codec<A> located(Codec<A> codec) {
+        return codec.mapResult(new Codec.ResultFunction<>() {
+            @Override
+            public <T> DataResult<Pair<A, T>> apply(DynamicOps<T> ops, T input, DataResult<Pair<A, T>> result) {
+                if (!(input instanceof IConfigNode node)) return result;
+                return result.mapError(message -> node.sourceMark()
+                        .filter(mark -> !message.contains(mark.source() + ":"))
+                        .map(mark -> mark + ": " + message).orElse(message));
+            }
+
+            @Override
+            public <T> DataResult<T> coApply(DynamicOps<T> ops, A input, DataResult<T> result) {
+                return result;
+            }
+        });
     }
 
     @Override public IConfigNode empty() { return new ConfigValueNode<>(null); }

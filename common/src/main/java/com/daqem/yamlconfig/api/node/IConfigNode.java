@@ -1,8 +1,9 @@
 package com.daqem.yamlconfig.api.node;
 
+import com.daqem.yamlconfig.api.yaml.SourceMark;
+
 import java.util.List;
 import java.util.Optional;
-import com.daqem.yamlconfig.api.yaml.SourceMark;
 
 /**
  * Represents a node in the configuration tree.

@@ -2,8 +2,8 @@ package com.daqem.yamlconfig.client.gui.component.entry.minecraft;
 
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.EditBoxWidget;
-import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.uilib.util.ValidationErrors;
+import com.daqem.yamlconfig.YamlConfig;
 import com.daqem.yamlconfig.api.config.entry.minecraft.IRegistryConfigEntry;
 import com.daqem.yamlconfig.client.gui.component.entry.BaseConfigEntryComponent;
 import net.minecraft.client.Minecraft;
