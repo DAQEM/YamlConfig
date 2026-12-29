@@ -11,6 +11,7 @@ import com.daqem.yamlconfig.api.exception.ConfigEntryValidationException;
 import com.daqem.yamlconfig.api.yaml.YamlDocumentException;
 import com.daqem.yamlconfig.impl.config.ClientConfig;
 import com.daqem.yamlconfig.impl.config.ServerConfig;
+import com.daqem.yamlconfig.impl.config.entry.DateTimeConfigEntry;
 import com.daqem.yamlconfig.impl.config.entry.StackConfigEntry;
 import com.daqem.yamlconfig.impl.config.entry.numeric.IntegerConfigEntry;
 import io.netty.buffer.Unpooled;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -82,6 +84,27 @@ class ServerConfigEditTest {
             serializer.toNetwork(buf, entries(4, 99, 100));
             var decoded = StackConfigEntry.Serializer.readSubmitted(buf, entries(1, 2, 5));
             assertEquals(99, decoded.get().get("second").get());
+            assertFalse(buf.isReadable());
+        } finally {
+            buf.release();
+        }
+    }
+
+    @Test void boundedDateTimeConsumesExactlyOneEntryOnTheWire() {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        try {
+            var serializer = new DateTimeConfigEntry.Serializer();
+            var value = LocalDateTime.of(2026, 12, 29, 8, 0);
+            var entry = new DateTimeConfigEntry("start", value, value.minusDays(1), value.plusDays(1));
+            entry.set(value.plusHours(1));
+            serializer.toNetwork(buf, entry);
+            buf.writeUtf("next");
+            var decoded = serializer.fromNetwork(buf);
+            assertEquals(entry.get(), decoded.get());
+            assertEquals(entry.getDefaultValue(), decoded.getDefaultValue());
+            assertEquals(entry.getMinDateTime(), decoded.getMinDateTime());
+            assertEquals(entry.getMaxDateTime(), decoded.getMaxDateTime());
+            assertEquals("next", buf.readUtf());
             assertFalse(buf.isReadable());
         } finally {
             buf.release();
