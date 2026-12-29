@@ -73,6 +73,12 @@ registry and copy an identifier into the field. Pending changes stay in
 the editor until you save. With UILib 23.1.1 you can still enter identifiers
 directly. The picker is loaded only on the client.
 
+The default `mc-test` suite runs with the pinned UILib release. With a build
+that provides the picker, run the opt-in suite using
+`mc-test run . --suite mc-test/registry-picker --loaders fabric,neoforge`.
+It selects an item by identifier and checks that saving also preserves a
+pending edit to another field.
+
 ## Watching one file
 
 ```java

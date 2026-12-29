@@ -1,0 +1,91 @@
+name: yamlconfig_registry_picker
+topology:
+  server: true
+  clients: [alice]
+
+setup:
+  - server.audit_mixins: {}
+  - client.alice.audit_mixins: {}
+  - client.alice.connect: {}
+  - server.run_command: { command: "op alice" }
+  - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:white_concrete" }
+  - server.world.set_time: { time: 6000 }
+  - server.world.set_weather: { weather: "clear" }
+  - server.player.clear_inventory: { name: "alice" }
+  - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 90.0 }
+  - client.alice.input.look: { yaw: 0.0, pitch: 90.0 }
+  - client.alice.window.resize: { width: 1280, height: 720 }
+  - server.wait_ticks: { ticks: 10 }
+
+cases:
+  - name: pick_registry_id_and_save
+    steps:
+      - client.alice.screen.close: {}
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.input.key: { key: "key.keyboard.f12", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: scr }
+          expr: "scr.open == true && contains(scr.class_name, 'ConfigsScreen') && contains(str(scr.widgets), 'Test Client (YAML)') && contains(str(scr.widgets), 'Test Server (YAML)')"
+      - client.alice.screen.click_widget: { text: "Test Client (YAML)" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: cfg_scr }
+          expr: "cfg_scr.open == true && contains(cfg_scr.class_name, 'ConfigScreen') && contains(str(cfg_scr.widgets), 'Save Changes')"
+      - client.alice.input.mouse_move: { x: 0, y: 0 }
+      - client.alice.wait_ticks: { ticks: 4 }
+      - client.alice.screenshot:
+          name: config_screen_client_yaml
+      - client.alice.screen.click_widget: { text: "True" }
+      - wait_until:
+          timeout_ticks: 40
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: toggled_scr }
+          expr: "contains(str(toggled_scr.widgets), 'False')"
+      - client.alice.screenshot:
+          name: config_screen_client_yaml_toggled
+          must_differ_from: config_screen_client_yaml
+      - client.alice.input.scroll: { delta_y: -200, x: 200, y: 170 }
+      - client.alice.wait_ticks: { ticks: 4 }
+      - client.alice.screen.click_widget: { text: "Pick" }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screen.inspect: { save_as: picker }
+      - assert:
+          expr: "contains(picker.class_name, 'RegistryPickerScreen') && contains(str(picker.widgets), 'SearchPicker')"
+          message: "Open the UILib registry picker"
+      # At 640 x 360 GUI units the centered 420 x 260 picker starts at (110, 50).
+      - client.alice.input.mouse_button: { button: "left", action: "click", x: 140, y: 60 }
+      - client.alice.input.char: { text: "minecraft:apple" }
+      - client.alice.wait_ticks: { ticks: 4 }
+      - client.alice.screenshot: { name: registry_picker }
+      - client.alice.input.mouse_button: { button: "left", action: "click", x: 140, y: 83 }
+      - client.alice.wait_ticks: { ticks: 4 }
+      - client.alice.screen.inspect: { save_as: selected }
+      - assert:
+          expr: "contains(selected.class_name, 'ConfigScreen') && contains(str(selected.widgets), 'False')"
+          message: "The picker should return to the editor and preserve other pending edits"
+      - client.alice.screen.click_widget: { text: "Save Changes" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: client.alice
+          call:
+            client.alice.screen.inspect: { save_as: back_scr }
+          expr: "back_scr.open == true && contains(back_scr.class_name, 'ConfigsScreen')"
+      - client.alice.screen.close: {}
+      - fs.read: { path: "config/test-client-yaml.yaml", scope: client.alice, save_as: saved_cli }
+      - assert:
+          expr: "contains(saved_cli.content, '#Default value: true\n    false')"
+          message: "Client YAML config file must persist boolean_val = false after Save Changes"
+
+      - assert:
+          expr: "contains(saved_cli.content, 'minecraft:apple')"
+          message: "The selected item must be saved alongside the boolean draft"
