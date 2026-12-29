@@ -4,7 +4,6 @@ import com.daqem.yamlconfig.api.node.IConfigNode;
 import com.daqem.yamlconfig.api.node.IListNode;
 import com.daqem.yamlconfig.api.node.IMapNode;
 import com.daqem.yamlconfig.impl.format.yaml.YamlFormat;
-import com.daqem.yamlconfig.impl.node.BaseConfigNode;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
@@ -89,8 +88,7 @@ public final class YamlDocument {
             list.getValue().subList(changes.size(), list.size()).clear();
             return old;
         }
-        if (patch instanceof BaseConfigNode base) base.inheritPresentation(old);
-        return patch;
+        return YamlOps.withPresentation(old, patch);
     }
 
     public String render() {

@@ -3,6 +3,7 @@ package com.daqem.yamlconfig.api.yaml;
 import com.daqem.yamlconfig.api.node.IConfigNode;
 import com.daqem.yamlconfig.api.node.IListNode;
 import com.daqem.yamlconfig.api.node.IMapNode;
+import com.daqem.yamlconfig.impl.node.BaseConfigNode;
 import com.daqem.yamlconfig.impl.node.ConfigListNode;
 import com.daqem.yamlconfig.impl.node.ConfigMapNode;
 import com.daqem.yamlconfig.impl.node.ConfigValueNode;
@@ -119,9 +120,30 @@ public enum YamlOps implements DynamicOps<IConfigNode> {
         while (iterator.hasNext()) {
             var entry = iterator.next();
             if (!(entry.getFirst().getValue() instanceof String key)) return expected(entry.getFirst(), "string key");
-            result.put(key, entry.getSecond());
+            result.put(key, withPresentation(result.get(key), entry.getSecond()));
         }
         return DataResult.success(result);
+    }
+
+    // A replacement may be shared by multiple keys or come from another document.
+    // Copy its outer node before attaching the previous field's comments and mark.
+    static IConfigNode withPresentation(IConfigNode previous, IConfigNode value) {
+        if (previous == null || previous == value
+                || (previous.sourceMark().isEmpty() && previous.getComments().isEmpty())) return value;
+        BaseConfigNode copy;
+        if (value instanceof IMapNode map) {
+            var result = new ConfigMapNode();
+            result.getValue().putAll(map.getValue());
+            copy = result;
+        } else if (value instanceof IListNode list) {
+            var result = new ConfigListNode();
+            result.getValue().addAll(list.getValue());
+            copy = result;
+        } else {
+            copy = new ConfigValueNode<>(value.getValue());
+        }
+        copy.inheritPresentation(previous);
+        return copy;
     }
 
     @Override

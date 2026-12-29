@@ -1,5 +1,6 @@
 package com.daqem.yamlconfig;
 
+import com.daqem.yamlconfig.api.yaml.YamlDocument;
 import com.daqem.yamlconfig.api.yaml.YamlOps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
@@ -29,6 +30,19 @@ class YamlOpsTest {
         assertTrue(OPS.mergeToList(node, OPS.empty()).isError());
         assertTrue(Codec.BOOL.parse(OPS, OPS.createString("true")).isError());
         assertTrue(Codec.INT.parse(OPS, OPS.createString("001")).isError());
+    }
+
+    @Test void encodingWithAPrefixRetainsFieldCommentsWithoutChangingEitherInput() {
+        String source = "head: 3\n# before\nvalue: 1 # inline\nother: 'yes'\n";
+        var doc = YamlDocument.parse(source);
+        var encoded = Codec.INT.fieldOf("value").codec().encode(6, OPS, doc.root()).getOrThrow();
+        assertEquals(source.replace("1 #", "6 #"), new YamlDocument(encoded).render());
+        assertEquals(source, doc.render());
+
+        var patch = YamlDocument.parse("value: 4 # patch\n");
+        doc.merge(patch.root());
+        assertEquals(source.replace("1 #", "4 #"), doc.render());
+        assertEquals("value: 4 # patch\n", patch.render());
     }
 
     @Test void registryContext() {
