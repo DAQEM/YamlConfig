@@ -16,6 +16,8 @@ setup:
   - client.alice.input.look: { yaw: 0.0, pitch: 90.0 }
   - client.alice.window.resize: { width: 1280, height: 720 }
   - server.wait_ticks: { ticks: 10 }
+  # Outlast vanilla's 10 second "Chat messages can't be verified" toast so it never reaches a snapshot.
+  - client.alice.wait_ticks: { ticks: 240 }
 
 cases:
   - name: open_configs_screen_via_keybind
